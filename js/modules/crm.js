@@ -104,6 +104,7 @@ const CrmModule = {
     this.redoStack.push(JSON.stringify(this.customers));
     this.customers = JSON.parse(this.undoStack.pop());
     this.save();
+    if (window.GoogleSheetSync) window.GoogleSheetSync.syncAll(this.customers);
     this.refreshActiveTab();
     this.updateUndoRedoUI();
     this.showToast('↩ Undo successful', 'success');
@@ -117,6 +118,7 @@ const CrmModule = {
     this.undoStack.push(JSON.stringify(this.customers));
     this.customers = JSON.parse(this.redoStack.pop());
     this.save();
+    if (window.GoogleSheetSync) window.GoogleSheetSync.syncAll(this.customers);
     this.refreshActiveTab();
     this.updateUndoRedoUI();
     this.showToast('↪ Redo successful', 'success');
@@ -1128,14 +1130,20 @@ const CrmModule = {
     if (!c) return;
     if (confirm(`Do you want to permanently delete "${c.name}"?`)) {
       this.saveStateToHistory();
+      let updatedBirddog = null;
       if (c.ref) {
         const bd = this.customers.find(x => x.status === 'birddog' && x.name === c.ref);
         if (bd && bd.referrals) {
           bd.referrals = bd.referrals.filter(r => r.customerId !== id);
+          updatedBirddog = bd;
         }
       }
       this.customers = this.customers.filter(x => x.id !== id);
       this.save();
+      if (window.GoogleSheetSync) {
+        window.GoogleSheetSync.deleteRow(id);
+        if (updatedBirddog) window.GoogleSheetSync.upsertCustomer(updatedBirddog);
+      }
       this.refreshActiveTab();
       this.showToast('Record deleted', 'error');
     }
@@ -1914,6 +1922,7 @@ const CrmModule = {
         label: `Follow-up Completed (Next: ${this.fmtDate(dateVal)})`
       });
       this.save();
+      if (window.GoogleSheetSync) window.GoogleSheetSync.upsertCustomer(c);
       this.refreshActiveTab();
       this.showToast('✓ Follow-up schedule updated', 'success');
     }
@@ -2469,6 +2478,7 @@ const CrmModule = {
     if (!c.manualDues) c.manualDues = [];
     c.manualDues.push({ amount, date, note, timestamp: Date.now() });
     this.save();
+    if (window.GoogleSheetSync) window.GoogleSheetSync.upsertCustomer(c);
     this.renderHisabContent(id);
     this.showToast('Extra due recorded', 'success');
   },
@@ -2480,6 +2490,7 @@ const CrmModule = {
       this.saveStateToHistory();
       c.manualDues.splice(index, 1);
       this.save();
+      if (window.GoogleSheetSync) window.GoogleSheetSync.upsertCustomer(c);
       this.renderHisabContent(id);
       this.showToast('Due entry removed', 'success');
     }
@@ -2499,6 +2510,7 @@ const CrmModule = {
     if (!c.payments) c.payments = [];
     c.payments.push({ amount, date, mode, note, timestamp: Date.now() });
     this.save();
+    if (window.GoogleSheetSync) window.GoogleSheetSync.upsertCustomer(c);
     this.renderHisabContent(id);
     this.showToast('Payment receipt recorded', 'success');
   },
@@ -2510,6 +2522,7 @@ const CrmModule = {
       this.saveStateToHistory();
       c.payments.splice(index, 1);
       this.save();
+      if (window.GoogleSheetSync) window.GoogleSheetSync.upsertCustomer(c);
       this.renderHisabContent(id);
       this.showToast('Payment receipt removed', 'success');
     }
@@ -2674,6 +2687,7 @@ const CrmModule = {
     if (!c.referrals) c.referrals = [];
     c.referrals.push({ qty, date, timestamp: Date.now() });
     this.save();
+    if (window.GoogleSheetSync) window.GoogleSheetSync.upsertCustomer(c);
     this.renderBirddogHisabContent(id);
     this.showToast('Referral log saved', 'success');
   },
@@ -2685,6 +2699,7 @@ const CrmModule = {
       this.saveStateToHistory();
       c.referrals.splice(index, 1);
       this.save();
+      if (window.GoogleSheetSync) window.GoogleSheetSync.upsertCustomer(c);
       this.renderBirddogHisabContent(id);
       this.showToast('Referral log deleted', 'success');
     }
@@ -2702,6 +2717,7 @@ const CrmModule = {
     if (!c.payments) c.payments = [];
     c.payments.push({ amount, date, timestamp: Date.now() });
     this.save();
+    if (window.GoogleSheetSync) window.GoogleSheetSync.upsertCustomer(c);
     this.renderBirddogHisabContent(id);
     this.showToast('Commission payment saved', 'success');
   },
@@ -2713,6 +2729,7 @@ const CrmModule = {
       this.saveStateToHistory();
       c.payments.splice(index, 1);
       this.save();
+      if (window.GoogleSheetSync) window.GoogleSheetSync.upsertCustomer(c);
       this.renderBirddogHisabContent(id);
       this.showToast('Payment receipt removed', 'success');
     }
@@ -2862,10 +2879,12 @@ const CrmModule = {
       notes: document.getElementById('crm_f_notes')?.value.trim() || '',
     };
 
+    let savedRecord = null;
     if (this.editingId) {
       const idx = this.customers.findIndex(c => c.id === this.editingId);
       if (idx >= 0) {
         this.customers[idx] = { ...this.customers[idx], ...data };
+        savedRecord = this.customers[idx];
       }
     } else {
       data.id = 'crm-' + Date.now().toString();
@@ -2882,18 +2901,27 @@ const CrmModule = {
       };
 
       // Link to birddog referral count
+      let linkedBirddog = null;
       if (data.ref) {
         const bd = this.customers.find(x => x.status === 'birddog' && x.name === data.ref);
         if (bd) {
           if (!bd.referrals) bd.referrals = [];
           bd.referrals.push({ qty: 1, date: data.date, timestamp: Date.now(), customerId: data.id });
+          linkedBirddog = bd;
         }
       }
 
       this.customers.unshift(data);
+      savedRecord = data;
+      if (window.GoogleSheetSync && linkedBirddog) {
+        window.GoogleSheetSync.upsertCustomer(linkedBirddog);
+      }
     }
 
     this.save();
+    if (window.GoogleSheetSync && savedRecord) {
+      window.GoogleSheetSync.upsertCustomer(savedRecord);
+    }
     document.getElementById('crmCustomerModal')?.classList.add('hidden');
     this.refreshActiveTab();
 
@@ -2961,18 +2989,26 @@ const CrmModule = {
       notes: document.getElementById('crm_b_notes')?.value.trim() || '',
     };
 
+    let savedBirddog = null;
     if (this.editingBirddogId) {
       const idx = this.customers.findIndex(c => c.id === this.editingBirddogId);
-      if (idx >= 0) this.customers[idx] = { ...this.customers[idx], ...data };
+      if (idx >= 0) {
+        this.customers[idx] = { ...this.customers[idx], ...data };
+        savedBirddog = this.customers[idx];
+      }
     } else {
       data.id = 'crm-bd-' + Date.now().toString();
       data.createdAt = new Date().toISOString().split('T')[0];
       data.referrals = [];
       data.payments = [];
       this.customers.unshift(data);
+      savedBirddog = data;
     }
 
     this.save();
+    if (window.GoogleSheetSync && savedBirddog) {
+      window.GoogleSheetSync.upsertCustomer(savedBirddog);
+    }
     document.getElementById('crmBirddogModal')?.classList.add('hidden');
     this.refreshActiveTab();
     this.showToast('✓ Birddog partner saved successfully', 'success');
