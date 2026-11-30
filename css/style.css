@@ -1,0 +1,802 @@
+/* Dripza Water Management System - Custom Styles */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  
+  /* Brand colors */
+  --primary-50: #eff6ff;
+  --primary-100: #dbeafe;
+  --primary-500: #0ea5e9;
+  --primary-600: #0284c7;
+  --primary-700: #0369a1;
+  --primary-900: #0c4a6e;
+  
+  --accent-teal: #14b8a6;
+  --accent-cyan: #06b6d4;
+  --accent-blue: #2563eb;
+  
+  --sidebar-width: 270px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.4);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.7);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(75, 85, 99, 0.5);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(75, 85, 99, 0.8);
+}
+
+/* Glassmorphism effects */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.dark .glass-panel {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(30, 41, 59, 0.9);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(241, 245, 249, 1);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark .glass-card {
+  background: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(51, 65, 85, 0.6);
+}
+
+.glass-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -10px rgba(14, 165, 233, 0.15);
+}
+
+/* Active Nav Link Styling */
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(6, 182, 212, 0.08));
+  color: #0284c7;
+  font-weight: 600;
+  border-left: 3px solid #0284c7;
+}
+
+.dark .nav-item.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(6, 182, 212, 0.12));
+  color: #38bdf8;
+  border-left: 3px solid #38bdf8;
+}
+
+.sub-nav-item.active {
+  color: #0284c7;
+  font-weight: 600;
+  background-color: rgba(14, 165, 233, 0.08);
+}
+
+.dark .sub-nav-item.active {
+  color: #38bdf8;
+  background-color: rgba(14, 165, 233, 0.15);
+}
+
+/* Animated Water Wave Badge */
+.water-gradient {
+  background: linear-gradient(135deg, #0284c7 0%, #06b6d4 50%, #0ea5e9 100%);
+}
+
+.water-text-gradient {
+  background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Custom Checkbox and inputs */
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.25);
+}
+
+/* Print styles for Invoices and Reports */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  
+  #sidebar, #top-bar, .no-print {
+    display: none !important;
+  }
+  
+  #main-content {
+    margin-left: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+  
+  .print-only {
+    display: block !important;
+  }
+}
+
+/* ========================================================
+   BOTTLE CRM INTEGRATED DESIGN SYSTEM & COMPONENTS
+   ======================================================== */
+:root {
+  --crm-accent: #a3e635;
+  --crm-accent-glow: rgba(163, 230, 53, 0.2);
+  --crm-surface: #0d1117;
+  --crm-surface2: #161b27;
+  --crm-danger: #f43f5e;
+  --crm-warning: #fbbf24;
+  --crm-success: #34d399;
+  --crm-blue: #38bdf8;
+  --crm-purple: #c084fc;
+}
+
+/* CRM Stats & Top Action Bar */
+.crm-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+  gap: 0.35rem;
+}
+
+.crm-stat-card {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: 0.6rem;
+  padding: 0.3rem 0.4rem;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.dark .crm-stat-card {
+  background: rgba(15, 23, 42, 0.7);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.crm-stat-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(163, 230, 53, 0.4);
+  box-shadow: 0 2px 8px -2px rgba(163, 230, 53, 0.12);
+}
+
+.crm-stat-num {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #0284c7;
+}
+
+.dark .crm-stat-num {
+  color: #a3e635;
+}
+
+.crm-stat-label {
+  font-size: 0.56rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #64748b;
+  margin-top: 0.05rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.dark .crm-stat-label {
+  color: #94a3b8;
+}
+
+/* CRM Customer & Prospect Cards */
+.crm-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.customer-card {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 1rem;
+  padding: 1.1rem;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.dark .customer-card {
+  background: linear-gradient(145deg, rgba(20, 27, 42, 0.9) 0%, rgba(11, 15, 25, 0.95) 100%);
+  border-color: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.5);
+}
+
+.customer-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(14, 165, 233, 0.4);
+  box-shadow: 0 10px 30px -8px rgba(14, 165, 233, 0.2);
+}
+
+.dark .customer-card:hover {
+  border-color: rgba(163, 230, 53, 0.35);
+  box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(163, 230, 53, 0.2);
+}
+
+.customer-card.urgent {
+  border-left: 4px solid var(--crm-danger) !important;
+}
+
+.customer-card.soon {
+  border-left: 4px solid var(--crm-warning) !important;
+}
+
+.crm-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+  font-family: var(--font-mono);
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+}
+
+.av-0 { background: linear-gradient(135deg, #065f46, #059669); color: #a7f3d0; }
+.av-1 { background: linear-gradient(135deg, #075985, #0284c7); color: #bae6fd; }
+.av-2 { background: linear-gradient(135deg, #9a3412, #ea580c); color: #fed7aa; }
+.av-3 { background: linear-gradient(135deg, #831843, #e11d48); color: #fbcfe8; }
+.av-4 { background: linear-gradient(135deg, #581c87, #9333ea); color: #f3e8ff; }
+
+.crm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0.6rem 0;
+}
+
+.crm-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.t-bottles { background: rgba(16, 185, 129, 0.12); color: #059669; border-color: rgba(16, 185, 129, 0.25); }
+.dark .t-bottles { background: rgba(52, 211, 153, 0.1); color: #34d399; border-color: rgba(52, 211, 153, 0.25); }
+
+.t-money { background: rgba(14, 165, 233, 0.12); color: #0284c7; border-color: rgba(14, 165, 233, 0.25); }
+.dark .t-money { background: rgba(56, 189, 248, 0.1); color: #38bdf8; border-color: rgba(56, 189, 248, 0.25); }
+
+.t-warn { background: rgba(245, 158, 11, 0.12); color: #d97706; border-color: rgba(245, 158, 11, 0.25); }
+.dark .t-warn { background: rgba(251, 191, 36, 0.1); color: #fbbf24; border-color: rgba(251, 191, 36, 0.25); }
+
+.t-urgent { background: rgba(244, 63, 94, 0.12); color: #e11d48; border-color: rgba(244, 63, 94, 0.25); }
+.dark .t-urgent { background: rgba(244, 63, 94, 0.12); color: #f43f5e; border-color: rgba(244, 63, 94, 0.3); }
+
+.t-ref { background: rgba(147, 51, 234, 0.12); color: #7e22ce; border-color: rgba(147, 51, 234, 0.25); }
+.dark .t-ref { background: rgba(192, 132, 252, 0.1); color: #c084fc; border-color: rgba(192, 132, 252, 0.25); }
+
+.crm-act-btn {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  color: #475569;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.dark .crm-act-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+}
+
+.crm-act-btn:hover {
+  background: rgba(14, 165, 233, 0.1);
+  color: #0284c7;
+  border-color: rgba(14, 165, 233, 0.3);
+  transform: translateY(-1px);
+}
+
+.dark .crm-act-btn:hover {
+  background: rgba(163, 230, 53, 0.1);
+  color: #a3e635;
+  border-color: rgba(163, 230, 53, 0.3);
+}
+
+.crm-act-btn.btn-wa-done-yellow {
+  background: #facc15 !important;
+  color: #0f172a !important;
+  border-color: #eab308 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 8px rgba(234, 179, 8, 0.4) !important;
+}
+
+.crm-act-btn.btn-wa-done-yellow:hover {
+  background: #eab308 !important;
+  color: #000000 !important;
+  transform: translateY(-1px);
+}
+
+/* Follow-up Items & Lists */
+.fu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  background: rgba(255, 255, 255, 0.8);
+  margin-bottom: 8px;
+  transition: all 0.2s ease;
+}
+
+.dark .fu-item {
+  background: rgba(15, 23, 42, 0.6);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.fu-item:hover {
+  transform: translateX(3px);
+  border-color: rgba(14, 165, 233, 0.4);
+}
+
+.dark .fu-item:hover {
+  border-color: rgba(163, 230, 53, 0.3);
+}
+
+.fu-item.today {
+  border-color: rgba(14, 165, 233, 0.5);
+  background: rgba(14, 165, 233, 0.05);
+}
+
+.dark .fu-item.today {
+  border-color: rgba(163, 230, 53, 0.4);
+  background: rgba(163, 230, 53, 0.05);
+}
+
+.fu-item.urgent {
+  border-left: 4px solid var(--crm-danger);
+}
+
+.fu-item.soon {
+  border-left: 4px solid var(--crm-warning);
+}
+
+/* Hisab Ledger Boxes */
+.hisab-summary-header {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%);
+  border: 1px solid rgba(14, 165, 233, 0.2);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.dark .hisab-summary-header {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(6, 78, 59, 0.2) 100%);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.hisab-status-badge {
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  border: 1px solid;
+}
+
+.hisab-status-badge.bill { background: rgba(56, 189, 248, 0.1); color: #0284c7; border-color: rgba(56, 189, 248, 0.3); }
+.dark .hisab-status-badge.bill { color: #38bdf8; }
+
+.hisab-status-badge.paid { background: rgba(52, 211, 153, 0.1); color: #059669; border-color: rgba(52, 211, 153, 0.3); }
+.dark .hisab-status-badge.paid { color: #34d399; }
+
+.hisab-status-badge.due { background: rgba(244, 63, 94, 0.1); color: #e11d48; border-color: rgba(244, 63, 94, 0.3); }
+.dark .hisab-status-badge.due { color: #f43f5e; }
+
+.hisab-box {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 14px;
+  padding: 14px;
+  flex: 1;
+  min-width: 260px;
+}
+
+.dark .hisab-box {
+  background: rgba(15, 23, 42, 0.7);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.hisab-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+  font-size: 12px;
+}
+
+.dark .hisab-history-item {
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Floating Toast */
+#crmToast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  background: #0f172a;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255,255,255,0.1);
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+#crmToast.show {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#crmToast.success { border-color: #34d399; }
+#crmToast.error { border-color: #f43f5e; }
+
+/* ── B2B DATABASE PROFILES EXCEL TABLE ── */
+.b2b-excel-wrapper {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px -3px rgba(0, 0, 0, 0.07);
+}
+
+.dark .b2b-excel-wrapper {
+  background: #0f172a;
+  border-color: #334155;
+  box-shadow: 0 4px 20px -3px rgba(0, 0, 0, 0.35);
+}
+
+/* Fullscreen Data Sheet Mode */
+.b2b-excel-wrapper.b2b-excel-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: 100vw !important;
+  max-height: 100vh !important;
+  z-index: 99999 !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.dark .b2b-excel-wrapper.b2b-excel-fullscreen {
+  background: #0b0f19 !important;
+}
+
+.b2b-excel-wrapper.b2b-excel-fullscreen .b2b-excel-scroll {
+  max-height: 100vh !important;
+  height: 100vh !important;
+  border-radius: 0 !important;
+}
+
+.b2b-excel-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-width: 100%;
+  max-height: 335px; /* Exactly 7 client rows visible in front viewport, remaining scrollable */
+}
+
+.b2b-excel-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.b2b-excel-th {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: #eef2f6;
+  color: #0c2340;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 8px 10px;
+  border-right: 1px solid #cbd5e1;
+  border-bottom: 2px solid #94a3b8;
+  white-space: nowrap;
+  user-select: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.dark .b2b-excel-th {
+  background: #1e293b;
+  color: #f1f5f9;
+  border-right: 1px solid #334155;
+  border-bottom: 2px solid #475569;
+}
+
+.b2b-excel-th:hover {
+  background: #e2e8f0;
+}
+
+.dark .b2b-excel-th:hover {
+  background: #334155;
+}
+
+.b2b-excel-th-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 4px;
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  border-radius: 3px;
+  font-size: 9px;
+  color: #475569;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+}
+
+.dark .b2b-excel-th-btn {
+  background: #0f172a;
+  border-color: #475569;
+  color: #94a3b8;
+}
+
+.b2b-excel-td {
+  padding: 7px 10px;
+  border-right: 1px solid #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+  color: #334155;
+  font-size: 11.5px;
+}
+
+.dark .b2b-excel-td {
+  border-right: 1px solid #1e293b;
+  border-bottom: 1px solid #334155;
+  color: #cbd5e1;
+}
+
+.b2b-excel-row:nth-child(even) {
+  background: #f8fafc;
+}
+
+.dark .b2b-excel-row:nth-child(even) {
+  background: rgba(30, 41, 59, 0.45);
+}
+
+.b2b-excel-row:hover {
+  background: #f0f9ff;
+}
+
+.dark .b2b-excel-row:hover {
+  background: rgba(2, 132, 199, 0.15);
+}
+
+.b2b-excel-tfoot-td {
+  position: sticky;
+  bottom: 0;
+  z-index: 15;
+  padding: 9px 10px;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-weight: 800;
+  border-top: 2px solid #64748b;
+  border-bottom: 1px solid #cbd5e1;
+  border-right: 1px solid #cbd5e1;
+  white-space: nowrap;
+  font-size: 11.5px;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.dark .b2b-excel-tfoot-td {
+  background: #1e293b;
+  color: #f8fafc;
+  border-top: 2px solid #475569;
+  border-bottom: 1px solid #334155;
+  border-right: 1px solid #334155;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* ========================================================
+   NOTEPAD & BUSINESS IDEAS NOTEBOOK STYLES
+   ======================================================== */
+.notepad-sheet {
+  background-color: #ffffff;
+  background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+  background-size: 20px 20px;
+  cursor: default;
+}
+
+.dark .notepad-sheet {
+  background-color: #0f172a;
+  background-image: radial-gradient(#1e293b 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.notepad-textarea {
+  width: 100%;
+  min-height: 420px;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: vertical;
+  line-height: 1.8;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  cursor: text;
+}
+
+.notepad-item.active {
+  background: rgba(14, 165, 233, 0.08);
+  border-color: #0284c7 !important;
+  border-left-width: 4px !important;
+}
+
+.dark .notepad-item.active {
+  background: rgba(14, 165, 233, 0.15);
+  border-color: #38bdf8 !important;
+  border-left-width: 4px !important;
+}
+
+/* ========================================================
+   MOBILE SCREEN RESPONSIVENESS & OVERFLOW FIT ENHANCEMENT
+   ======================================================== */
+@media (max-width: 768px) {
+  html, body {
+    width: 100vw;
+    max-width: 100vw;
+    overflow-x: hidden !important;
+    position: relative;
+  }
+
+  #main-content {
+    padding: 0.75rem !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+
+  .crm-cards-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .crm-stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.5rem !important;
+  }
+
+  .hisab-box {
+    min-width: 100% !important;
+  }
+
+  /* Modals on mobile screens */
+  .fixed.inset-0 > div {
+    width: 100% !important;
+    max-width: calc(100vw - 1rem) !important;
+    margin: 0 auto !important;
+    padding: 1rem !important;
+  }
+
+  /* Tables container horizontal smooth touch scroll */
+  .b2b-excel-wrapper,
+  .b2b-excel-scroll,
+  .overflow-x-auto {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-x: contain !important;
+  }
+
+  /* Inputs and buttons fit mobile screen */
+  button, input, select, textarea {
+    max-width: 100% !important;
+  }
+}
+
+
+

@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>DRIPZA WATER | Business Operations & Enterprise Portal</title>
+  
+  <!-- Tailwind CSS CDN with custom config -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Leaflet Map & Geocoder CDN (for BottleCRM Location Picker) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+  <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col md:flex-row overflow-x-hidden antialiased">
+
+  <!-- Mobile Sidebar Overlay Backdrop -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden transition-opacity"></div>
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside id="sidebar" class="fixed md:sticky top-0 left-0 h-screen w-72 bg-white/95 dark:bg-slate-900/95 border-r border-slate-200 dark:border-slate-800 z-50 flex flex-col justify-between transition-transform duration-300 ease-in-out -translate-x-full md:translate-x-0 overflow-y-auto shrink-0 shadow-sm">
+    <div>
+      <!-- Brand Logo Header -->
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="App.navigate('dashboard')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-400 flex items-center justify-center text-white font-extrabold text-xl shadow-md">
+            D
+          </div>
+          <div>
+            <div class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-1">
+              DRIPZA <span class="text-sky-600 dark:text-sky-400 text-xs px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/80 border border-sky-200 dark:border-sky-800 font-mono">WATER</span>
+            </div>
+            <span class="text-[10px] text-slate-400 dark:text-slate-400 block -mt-0.5">IS:14543 Packaged Water</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Module Navigation List (All 12 Modules) -->
+      <nav class="p-3 space-y-1 text-xs font-medium">
+        
+        <!-- 00 - DASHBOARD -->
+        <div>
+          <button data-module="dashboard" onclick="App.navigate('dashboard')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-sky-500 shrink-0"></i>
+            <span class="flex-1 text-left font-semibold">00 - DASHBOARD</span>
+          </button>
+        </div>
+
+        <!-- 01 - BUSINESS IDEAS -->
+        <div>
+          <div class="flex items-center justify-between">
+            <button data-module="ideas" onclick="App.navigate('ideas')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+              <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 shrink-0"></i>
+              <span class="flex-1 text-left">01 - BUSINESS IDEAS</span>
+            </button>
+            <button onclick="App.toggleSubMenu('sub-ideas')" class="p-2 text-slate-400 hover:text-slate-600">
+              <i id="sub-ideas-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            </button>
+          </div>
+          <div id="sub-ideas" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
+            <a onclick="App.navigate('ideas', 'New Ideas')" data-module="ideas" data-sub="New Ideas" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">New Ideas</a>
+            <a onclick="App.navigate('ideas', 'Marketing Ideas')" data-module="ideas" data-sub="Marketing Ideas" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Marketing Ideas</a>
+            <a onclick="App.navigate('ideas', 'Product Ideas')" data-module="ideas" data-sub="Product Ideas" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Product Ideas</a>
+            <a onclick="App.navigate('ideas', 'Future Plans')" data-module="ideas" data-sub="Future Plans" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Future Plans</a>
+          </div>
+        </div>
+
+        <!-- 02 - PRODUCTS -->
+        <div>
+          <div class="flex items-center justify-between">
+            <button data-module="products" onclick="App.navigate('products')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+              <i data-lucide="cup-soda" class="w-4 h-4 text-sky-500 shrink-0"></i>
+              <span class="flex-1 text-left">02 - PRODUCTS</span>
+            </button>
+            <button onclick="App.toggleSubMenu('sub-products')" class="p-2 text-slate-400 hover:text-slate-600">
+              <i id="sub-products-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            </button>
+          </div>
+          <div id="sub-products" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
+            <a onclick="App.navigate('products', '500ml Bottle')" data-module="products" data-sub="500ml Bottle" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">500ml Bottle</a>
+            <a onclick="App.navigate('products', '1L Bottle')" data-module="products" data-sub="1L Bottle" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">1L Bottle</a>
+            <a onclick="App.navigate('products', 'Label Designs')" data-module="products" data-sub="Label Designs" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Label Designs</a>
+            <a onclick="App.navigate('products', 'Packaging')" data-module="products" data-sub="Packaging" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Packaging</a>
+          </div>
+        </div>
+
+        <!-- 03 - PRODUCTION -->
+        <div>
+          <div class="flex items-center justify-between">
+            <button data-module="production" onclick="App.navigate('production')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+              <i data-lucide="factory" class="w-4 h-4 text-teal-500 shrink-0"></i>
+              <span class="flex-1 text-left">03 - PRODUCTION</span>
+            </button>
+            <button onclick="App.toggleSubMenu('sub-production')" class="p-2 text-slate-400 hover:text-slate-600">
+              <i id="sub-production-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            </button>
+          </div>
+          <div id="sub-production" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
+            <a onclick="App.navigate('production', 'Raw Materials')" data-module="production" data-sub="Raw Materials" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Raw Materials</a>
+            <a onclick="App.navigate('production', 'Production Process')" data-module="production" data-sub="Production Process" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Production Process</a>
+            <a onclick="App.navigate('production', 'Machines')" data-module="production" data-sub="Machines" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Machines</a>
+            <a onclick="App.navigate('production', 'Quality Control')" data-module="production" data-sub="Quality Control" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Quality Control (QC)</a>
+            <a onclick="App.navigate('production', 'Production Cost')" data-module="production" data-sub="Production Cost" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Production Cost</a>
+          </div>
+        </div>
+
+        <!-- 04 - FINANCE -->
+        <div>
+          <div class="flex items-center justify-between">
+            <button data-module="finance" onclick="App.navigate('finance')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+              <i data-lucide="circle-dollar-sign" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+              <span class="flex-1 text-left">04 - FINANCE</span>
+            </button>
+            <button onclick="App.toggleSubMenu('sub-finance')" class="p-2 text-slate-400 hover:text-slate-600">
+              <i id="sub-finance-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            </button>
+          </div>
+          <div id="sub-finance" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
+            <a onclick="App.navigate('finance', 'Product Cost')" data-module="finance" data-sub="Product Cost" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Product Cost</a>
+            <a onclick="App.navigate('finance', 'Selling Price')" data-module="finance" data-sub="Selling Price" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Selling Price</a>
+            <a onclick="App.navigate('finance', 'Profit Calculation')" data-module="finance" data-sub="Profit Calculation" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Profit Calculation</a>
+            <a onclick="App.navigate('finance', 'Expenses')" data-module="finance" data-sub="Expenses" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Expenses</a>
+            <a onclick="App.navigate('finance', 'Investment')" data-module="finance" data-sub="Investment" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Investment (Capex)</a>
+          </div>
+        </div>
+
+        <!-- 05 - CRM & SALES -->
+        <div>
+          <div class="flex items-center justify-between">
+            <button data-module="crm" onclick="App.navigate('crm')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+              <i data-lucide="zap" class="w-4 h-4 text-lime-500 shrink-0"></i>
+              <span class="flex-1 text-left font-bold text-lime-600 dark:text-lime-400">05 - SALES CRM</span>
+              <span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-lime-500/20 text-lime-600 dark:text-lime-400 uppercase">Pro</span>
+            </button>
+            <button onclick="App.toggleSubMenu('sub-crm')" class="p-2 text-slate-400 hover:text-slate-600">
+              <i id="sub-crm-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            </button>
+          </div>
+          <div id="sub-crm" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
+            <a onclick="App.navigate('crm', 'customers')" data-module="crm" data-sub="customers" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer font-semibold">👥 Customers App</a>
+            <a onclick="App.navigate('crm', 'prospects')" data-module="crm" data-sub="prospects" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer font-semibold">🎯 Prospects Pipeline</a>
+            <a onclick="App.navigate('crm', 'birddogs')" data-module="crm" data-sub="birddogs" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer font-semibold">🦅 Birddog Partners</a>
+            <a onclick="App.navigate('crm', 'followup')" data-module="crm" data-sub="followup" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer font-semibold">⏰ Follow-up Tracker</a>
+            <a onclick="App.navigate('crm', 'monthly')" data-module="crm" data-sub="monthly" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer font-semibold">💬 Monthly Ping (Girard)</a>
+          </div>
+        </div>
+
+        <!-- 06 - ORDERS -->
+        <div>
+          <div class="flex items-center justify-between">
+            <button data-module="orders" onclick="App.navigate('orders')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+              <i data-lucide="package-check" class="w-4 h-4 text-sky-600 shrink-0"></i>
+              <span class="flex-1 text-left">06 - ORDERS</span>
+            </button>
+            <button onclick="App.toggleSubMenu('sub-orders')" class="p-2 text-slate-400 hover:text-slate-600">
+              <i id="sub-orders-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            </button>
+          </div>
+          <div id="sub-orders" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
+            <a onclick="App.navigate('orders', 'Pending Orders')" data-module="orders" data-sub="Pending Orders" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Pending Orders</a>
+            <a onclick="App.navigate('orders', 'Completed Orders')" data-module="orders" data-sub="Completed Orders" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Completed Orders</a>
+            <a onclick="App.navigate('orders', 'Order Process')" data-module="orders" data-sub="Order Process" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Order Process Workflow</a>
+          </div>
+        </div>
+
+        <!-- 07 - MARKETING -->
+        <div>
+          <div class="flex items-center justify-between">
+            <button data-module="marketing" onclick="App.navigate('marketing')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+              <i data-lucide="megaphone" class="w-4 h-4 text-pink-500 shrink-0"></i>
+              <span class="flex-1 text-left">07 - MARKETING</span>
+            </button>
+            <button onclick="App.toggleSubMenu('sub-marketing')" class="p-2 text-slate-400 hover:text-slate-600">
+              <i id="sub-marketing-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            </button>
+          </div>
+          <div id="sub-marketing" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
+            <a onclick="App.navigate('marketing', 'Instagram')" data-module="marketing" data-sub="Instagram" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Instagram</a>
+            <a onclick="App.navigate('marketing', 'Facebook')" data-module="marketing" data-sub="Facebook" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Facebook</a>
+            <a onclick="App.navigate('marketing', 'WhatsApp')" data-module="marketing" data-sub="WhatsApp" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">WhatsApp Templates</a>
+            <a onclick="App.navigate('marketing', 'Reels Ideas')" data-module="marketing" data-sub="Reels Ideas" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Reels Ideas</a>
+            <a onclick="App.navigate('marketing', 'Advertisement')" data-module="marketing" data-sub="Advertisement" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Advertisement</a>
+            <a onclick="App.navigate('marketing', 'Sales Scripts')" data-module="marketing" data-sub="Sales Scripts" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Sales Scripts</a>
+          </div>
+        </div>
+
+        <!-- 08 - DESIGN -->
+        <div>
+          <div class="flex items-center justify-between">
+            <button data-module="design" onclick="App.navigate('design')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+              <i data-lucide="palette" class="w-4 h-4 text-purple-500 shrink-0"></i>
+              <span class="flex-1 text-left">08 - DESIGN</span>
+            </button>
+            <button onclick="App.toggleSubMenu('sub-design')" class="p-2 text-slate-400 hover:text-slate-600">
+              <i id="sub-design-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            </button>
+          </div>
+          <div id="sub-design" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
+            <a onclick="App.navigate('design', 'Logo')" data-module="design" data-sub="Logo" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Logo Variations</a>
+            <a onclick="App.navigate('design', 'Bottle Labels')" data-module="design" data-sub="Bottle Labels" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Bottle Labels</a>
+            <a onclick="App.navigate('design', 'Posters')" data-module="design" data-sub="Posters" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Posters & Stands</a>
+            <a onclick="App.navigate('design', 'Festival Designs')" data-module="design" data-sub="Festival Designs" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Festival Designs</a>
+            <a onclick="App.navigate('design', 'Brand Guidelines')" data-module="design" data-sub="Brand Guidelines" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Brand Guidelines</a>
+          </div>
+        </div>
+
+        <!-- 09 - LEGAL & LICENSE -->
+        <div>
+          <div class="flex items-center justify-between">
+            <button data-module="legal" onclick="App.navigate('legal')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+              <i data-lucide="file-check-2" class="w-4 h-4 text-amber-600 shrink-0"></i>
+              <span class="flex-1 text-left">09 - LEGAL & LICENSE</span>
+            </button>
+            <button onclick="App.toggleSubMenu('sub-legal')" class="p-2 text-slate-400 hover:text-slate-600">
+              <i id="sub-legal-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            </button>
+          </div>
+          <div id="sub-legal" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
+            <a onclick="App.navigate('legal', 'FSSAI')" data-module="legal" data-sub="FSSAI" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">FSSAI License</a>
+            <a onclick="App.navigate('legal', 'BIS')" data-module="legal" data-sub="BIS" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">BIS (IS:14543)</a>
+            <a onclick="App.navigate('legal', 'GST')" data-module="legal" data-sub="GST" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">GST Registration</a>
+            <a onclick="App.navigate('legal', 'Trade License')" data-module="legal" data-sub="Trade License" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Trade License</a>
+            <a onclick="App.navigate('legal', 'Documents')" data-module="legal" data-sub="Documents" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Document Vault</a>
+          </div>
+        </div>
+
+        <!-- 10 - SUPPLIERS -->
+        <div>
+          <div class="flex items-center justify-between">
+            <button data-module="suppliers" onclick="App.navigate('suppliers')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+              <i data-lucide="truck" class="w-4 h-4 text-teal-600 shrink-0"></i>
+              <span class="flex-1 text-left">10 - SUPPLIERS</span>
+            </button>
+            <button onclick="App.toggleSubMenu('sub-suppliers')" class="p-2 text-slate-400 hover:text-slate-600">
+              <i id="sub-suppliers-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            </button>
+          </div>
+          <div id="sub-suppliers" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
+            <a onclick="App.navigate('suppliers', 'Bottle Supplier')" data-module="suppliers" data-sub="Bottle Supplier" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Bottle Supplier</a>
+            <a onclick="App.navigate('suppliers', 'Label Supplier')" data-module="suppliers" data-sub="Label Supplier" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Label Supplier</a>
+            <a onclick="App.navigate('suppliers', 'Printing Supplier')" data-module="suppliers" data-sub="Printing Supplier" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Printing Supplier</a>
+            <a onclick="App.navigate('suppliers', 'Other Suppliers')" data-module="suppliers" data-sub="Other Suppliers" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Other Suppliers</a>
+          </div>
+        </div>
+
+        <!-- 11 - LEARNING -->
+        <div>
+          <div class="flex items-center justify-between">
+            <button data-module="learning" onclick="App.navigate('learning')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+              <i data-lucide="book-open" class="w-4 h-4 text-blue-500 shrink-0"></i>
+              <span class="flex-1 text-left">11 - LEARNING</span>
+            </button>
+            <button onclick="App.toggleSubMenu('sub-learning')" class="p-2 text-slate-400 hover:text-slate-600">
+              <i id="sub-learning-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            </button>
+          </div>
+          <div id="sub-learning" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
+            <a onclick="App.navigate('learning', 'Business Books')" data-module="learning" data-sub="Business Books" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Business Books</a>
+            <a onclick="App.navigate('learning', 'Marketing')" data-module="learning" data-sub="Marketing" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Marketing Playbook</a>
+            <a onclick="App.navigate('learning', 'Sales')" data-module="learning" data-sub="Sales" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Sales Strategy</a>
+            <a onclick="App.navigate('learning', 'Skills')" data-module="learning" data-sub="Skills" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Technical Skills SOP</a>
+          </div>
+        </div>
+
+      </nav>
+    </div>
+
+    <!-- Sidebar Footer with quick actions & reset -->
+    <div class="p-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 flex items-center justify-between">
+      <span>Dripza OS v2.4</span>
+      <button onclick="if(confirm('Reset all demo data back to default?')) DB.reset();" class="text-rose-500 hover:underline">Reset Demo DB</button>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <div class="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto max-w-full overflow-x-hidden">
+    
+    <!-- Top Application Bar -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 px-2 sm:px-4 md:px-6 py-2 flex items-center justify-between gap-1.5 sm:gap-3 w-full">
+      
+      <!-- Left: Mobile menu trigger + Search input trigger -->
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <button id="mobileMenuBtn" class="md:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0" title="Open Navigation Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+
+        <button onclick="App.openSearch()" class="flex items-center justify-between p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs border border-transparent hover:border-slate-300 dark:hover:border-slate-700 transition shadow-inner shrink-0" title="Search (Ctrl+K)">
+          <span class="flex items-center gap-1.5">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0"></i>
+            <span class="hidden sm:inline truncate text-[11px] sm:text-xs">Search...</span>
+          </span>
+          <kbd class="hidden md:inline-block px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 text-[10px] font-mono border border-slate-200 dark:border-slate-600 ml-2">Ctrl K</kbd>
+        </button>
+      </div>
+
+      <!-- Right controls: CRM Tools, Quick Actions, Theme, Status -->
+      <div class="flex items-center gap-1 sm:gap-2 shrink min-w-0 justify-end">
+        
+        <!-- 05. Sales CRM Action Controls (Undo, Redo, Save JSON, Open File) -->
+        <div class="flex items-center gap-1 px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 shrink-0" title="05. Sales CRM Toolbar">
+          <!-- Undo Button -->
+          <button id="crmBtnUndo" onclick="CrmModule.undo()" class="crm-btn-undo p-1.5 sm:px-2 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition shadow-xs flex items-center gap-1 border border-slate-200/60 dark:border-slate-700/60" title="Undo (Ctrl+Z)" style="opacity: 0.4; cursor: default;">
+            <i data-lucide="undo-2" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="hidden xl:inline text-[11px]">Undo</span>
+          </button>
+          <!-- Redo Button -->
+          <button id="crmBtnRedo" onclick="CrmModule.redo()" class="crm-btn-redo p-1.5 sm:px-2 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition shadow-xs flex items-center gap-1 border border-slate-200/60 dark:border-slate-700/60" title="Redo (Ctrl+Y)" style="opacity: 0.4; cursor: default;">
+            <i data-lucide="redo-2" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="hidden xl:inline text-[11px]">Redo</span>
+          </button>
+          <!-- Save JSON Button (ALWAYS PROMINENT ON MOBILE & DESKTOP) -->
+          <button id="crmBtnSave" onclick="CrmModule.exportData()" class="px-2 py-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 border border-emerald-500/40 text-xs font-bold transition shadow-xs flex items-center gap-1 shrink-0" title="Save / Connect CRM JSON to Disk (Auto-save enabled once connected)">
+            <span id="crmSaveIndicator" class="hidden w-2 h-2 rounded-full bg-emerald-500 animate-pulse mr-0.5"></span>
+            <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+            <span id="crmSaveBtnText" class="inline text-[11px] font-bold">Save</span>
+          </button>
+          <!-- Open File Button -->
+          <button onclick="CrmModule.openFile()" class="px-2 py-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-400 border border-sky-500/30 text-xs font-bold transition shadow-xs flex items-center gap-1 shrink-0" title="Open / Load CRM JSON File">
+            <i data-lucide="folder-open" class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0"></i>
+            <span class="inline text-[11px]">Open</span>
+          </button>
+        </div>
+
+        <!-- Plant Live Indicator -->
+        <div class="hidden 2xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold shrink-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+          Plant Active (2400 BPH)
+        </div>
+
+        <!-- Theme Toggle -->
+        <button onclick="App.toggleTheme()" class="p-1.5 sm:p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition shrink-0" title="Toggle Theme">
+          <i data-lucide="sun-moon" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Quick Sales CRM Launcher -->
+        <button onclick="App.navigate('crm')" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-lime-500/10 hover:bg-lime-500/20 text-lime-700 dark:text-lime-400 border border-lime-500/30 font-bold text-xs transition shadow-sm shrink-0" title="Open BottleCRM Sales Suite">
+          <i data-lucide="zap" class="w-4 h-4 text-lime-500 shrink-0"></i>
+          <span>CRM</span>
+        </button>
+
+        <!-- Quick New Order Button -->
+        <button onclick="App.openModal('orderModal')" class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs transition shadow-sm shrink-0 whitespace-nowrap" title="Create New Order">
+          <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
+          <span class="hidden sm:inline">New Order</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic Main Content Container -->
+    <main id="main-content" class="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
+      <div id="main-view-container">
+        <!-- Views rendered here by App.js -->
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== GLOBAL SEARCH MODAL ==================== -->
+  <div id="searchModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-start justify-center p-4 pt-20 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
+        <i data-lucide="search" class="w-5 h-5 text-sky-500 shrink-0"></i>
+        <input id="globalSearchInput" type="text" placeholder="Search orders, customers, recipes, raw materials, ideas..." class="flex-1 bg-transparent text-sm text-slate-900 dark:text-white outline-none">
+        <button onclick="App.closeSearch()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs px-2 py-1 rounded bg-slate-100 dark:bg-slate-800">ESC</button>
+      </div>
+      <div id="searchResults" class="p-3 max-h-96 overflow-y-auto space-y-1">
+        <!-- Results populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREATE ORDER ==================== -->
+  <div id="orderModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="package-plus" class="w-5 h-5 text-sky-600"></i> New Order Creation (# ORDER — Customer — Date)
+          </h3>
+          <p class="text-xs text-slate-400">Standardized order workflow with production checklist & pricing</p>
+        </div>
+        <button onclick="App.closeModal('orderModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">✕</button>
+      </div>
+
+      <form onsubmit="App.submitNewOrder(event)" class="space-y-4">
+        <!-- Customer [[ABC Restaurant]] & Order Date -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Customer: [[Customer Name]]</label>
+            <input id="orderCustomerInput" list="customerDataList" placeholder="e.g. ABC Restaurant" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white" required>
+            <datalist id="customerDataList">
+              <option value="The Blue Bean Cafe & Roastery">
+              <option value="Saffron Grand Multi-Cuisine Restaurant">
+              <option value="Mouchak Sweets & Confectionery">
+              <option value="Royal Bengal Banquet & Wedding Lawn">
+              <option value="Chai Break Lounge & Bistro">
+              <option value="Balaram Mullick & Radharaman Mullick">
+            </datalist>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Order Date</label>
+            <input id="orderDateInput" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white">
+          </div>
+        </div>
+
+        <!-- ## Order (Product, Quantity, Label, QR) -->
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 block">## Order Specifications</span>
+          
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Product</label>
+              <select id="orderProductSelect" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white font-medium">
+                <option value="500ml">500ml</option>
+                <option value="1L">1L</option>
+                <option value="250ml">250ml</option>
+                <option value="20L">20L Jar</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Quantity (Bottles)</label>
+              <input id="orderQuantityInput" oninput="App.calculateOrderTotal()" type="number" min="1" value="1000" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white" required>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Label</label>
+              <select id="orderLabelSelect" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white font-medium">
+                <option value="Custom">Custom</option>
+                <option value="Standard">Standard</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">QR</label>
+              <select id="orderQrSelect" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white font-medium">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- ## Price (Selling Price, Total) & ## Status -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Selling Price (₹ / bottle)</label>
+            <input id="orderSellingPriceInput" oninput="App.calculateOrderTotal()" type="number" step="0.10" value="7" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white" required>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Total (₹ Calculated)</label>
+            <input id="orderTotalInput" type="number" readonly value="7000" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-sm font-black text-slate-900 dark:text-white">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">## Status</label>
+            <select id="orderStatusSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white">
+              <option value="Pending">🟡 Pending</option>
+              <option value="In-Production">🔵 In-Production</option>
+              <option value="Completed">🟢 Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ## Payment (Advance, Due) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-emerald-600 mb-1">Advance Received (₹)</label>
+            <input id="orderAdvanceInput" oninput="App.calculateOrderDue()" type="number" step="100" value="2000" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold text-emerald-600">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-amber-600 mb-1">Due Balance (₹)</label>
+            <input id="orderDueInput" type="number" readonly value="5000" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-sm font-bold text-amber-600">
+          </div>
+        </div>
+
+        <!-- ## Delivery (Date, Location) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Delivery Target Date</label>
+            <input id="orderDeliveryTargetDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Delivery Location Address</label>
+            <input id="orderDeliveryLocationInput" type="text" placeholder="e.g. Park Street / Salt Lake Sector 5" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white" required>
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="App.closeModal('orderModal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs transition">Create Order & Generate Pipeline</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD CUSTOMER ==================== -->
+  <div id="customerModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="user-plus" class="w-5 h-5 text-indigo-600"></i> Register Customer Profile
+          </h3>
+          <p class="text-xs text-slate-400">Creates standardized markdown schema profile (# Customer, ## Contact, ## Location...)</p>
+        </div>
+        <button onclick="App.closeModal('customerModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">✕</button>
+      </div>
+
+      <form onsubmit="App.submitNewCustomer(event)" class="space-y-4">
+        <!-- # Customer Name & Business Type -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1"># Customer Name / Outlet</label>
+            <input id="custNameInput" type="text" placeholder="e.g. ABC Restaurant" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white" required>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">## Business (Type)</label>
+            <select id="custBusinessInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white font-medium">
+              <option value="Restaurant">Restaurant</option>
+              <option value="Cafe">Cafe</option>
+              <option value="Sweet Shop">Sweet Shop</option>
+              <option value="Event">Event / Banquet</option>
+              <option value="Corporate Office">Corporate Office</option>
+              <option value="Hotel">Hotel</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ## Contact (Owner, Phone, WhatsApp) -->
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block">## Contact</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Owner / Contact Name</label>
+              <input id="custOwnerInput" type="text" placeholder="Owner Name" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white" required>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Phone</label>
+              <input id="custPhoneInput" type="text" placeholder="+91 98300 XXXXX" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white" required>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">WhatsApp</label>
+              <input id="custWhatsAppInput" type="text" placeholder="+91 98300 XXXXX" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white">
+            </div>
+          </div>
+        </div>
+
+        <!-- ## Location (Address) -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">## Location (Address)</label>
+          <input id="custAddressInput" type="text" placeholder="Full street address, area, pin code..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white" required>
+        </div>
+
+        <!-- ## Products & ## Pricing -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">## Products (Item)</label>
+            <select id="custProductInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white">
+              <option value="500ml Bottle">500ml Bottle</option>
+              <option value="1L Bottle">1L Bottle</option>
+              <option value="250ml Mini Bottle">250ml Mini Bottle</option>
+              <option value="20L Hydro Jar">20L Hydro Jar</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Expected Quantity</label>
+            <input id="custExpectedQtyInput" type="text" placeholder="e.g. 500/month" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white" value="500/month">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-emerald-600 mb-1">## Pricing (₹ Price)</label>
+            <input id="custPriceInput" type="number" step="0.10" value="5.50" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold text-emerald-600 dark:text-emerald-400">
+          </div>
+        </div>
+
+        <!-- ## Orders (Last Order & Next Order) -->
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">## Orders</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Last Order Date / Batch</label>
+              <input id="custLastOrderInput" type="text" placeholder="e.g. 2026-10-02 (20 Cases)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Next Order Schedule</label>
+              <input id="custNextOrderInput" type="text" placeholder="e.g. 2026-10-08" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white">
+            </div>
+          </div>
+        </div>
+
+        <!-- ## Notes Checkboxes -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">## Notes</label>
+          <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="custCustomLabelCheck" type="checkbox" checked class="w-4 h-4 text-indigo-600 rounded">
+              <span>Custom label required</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="custQrCodeCheck" type="checkbox" checked class="w-4 h-4 text-sky-600 rounded">
+              <span>QR Code required</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="custDeliveryCheck" type="checkbox" checked class="w-4 h-4 text-emerald-600 rounded">
+              <span>Delivery required</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="App.closeModal('customerModal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition">Save Profile to CRM</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT IDEA ==================== -->
+  <div id="ideaModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 id="ideaModalTitle" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500"></i> <span id="ideaModalHeadingText">New Business / Growth Idea</span>
+        </h3>
+        <button onclick="App.closeModal('ideaModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">✕</button>
+      </div>
+
+      <form id="ideaForm" onsubmit="App.submitNewIdea(event)" class="space-y-3">
+        <input type="hidden" id="ideaEditId" value="">
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Idea Title</label>
+          <input id="ideaTitleInput" type="text" placeholder="e.g. 200ml Glass Bottle Range for Fine Dining" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white outline-none focus:border-sky-500" required>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Category</label>
+            <select id="ideaCategorySelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white outline-none focus:border-sky-500">
+              <option value="New Ideas">New Ideas</option>
+              <option value="Marketing Ideas">Marketing Ideas</option>
+              <option value="Product Ideas">Product Ideas</option>
+              <option value="Future Plans">Future Plans</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Priority</label>
+            <select id="ideaPrioritySelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white outline-none focus:border-sky-500">
+              <option value="High">High Priority</option>
+              <option value="Medium">Medium Priority</option>
+              <option value="Low">Low Priority</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Status</label>
+            <select id="ideaStatusSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white outline-none focus:border-sky-500">
+              <option value="Active">Active</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Planned">Planned</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tags (comma-separated)</label>
+            <input id="ideaTagsInput" type="text" placeholder="Growth, B2B, Packaging" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white outline-none focus:border-sky-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Detailed Description & Execution Plan</label>
+          <textarea id="ideaDescInput" rows="3" placeholder="Explain the opportunity, margin impact and target audience..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white outline-none focus:border-sky-500" required></textarea>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="App.closeModal('ideaModal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100">Cancel</button>
+          <button id="ideaSubmitBtn" type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition">Add Idea</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD QC LOG ==================== -->
+  <div id="qcModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i data-lucide="flask-conical" class="w-5 h-5 text-teal-600"></i> BIS IS:14543 Daily QC Test Register
+        </h3>
+        <button onclick="App.closeModal('qcModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">✕</button>
+      </div>
+
+      <form onsubmit="App.submitNewQC(event)" class="space-y-3">
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">TDS (ppm)</label>
+            <input id="qcTdsInput" type="number" value="92" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white" required>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">pH Value</label>
+            <input id="qcPhInput" type="number" step="0.1" value="7.3" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white" required>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Ozone (mg/L)</label>
+            <input id="qcOzoneInput" type="text" value="0.32 ppm" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white" required>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">QC Chemist / Operator Name</label>
+          <input id="qcChemistInput" type="text" value="Subhashis M. (QC Lead)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white" required>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="App.closeModal('qcModal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs transition">Save QC Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD EXPENSE ==================== -->
+  <div id="expenseModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i data-lucide="receipt" class="w-5 h-5 text-emerald-600"></i> Record Factory Operational Expense
+        </h3>
+        <button onclick="App.closeModal('expenseModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">✕</button>
+      </div>
+
+      <form onsubmit="App.submitNewExpense(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Expense Description</label>
+          <input id="expTitleInput" type="text" placeholder="e.g. RO Membrane Replacement Filter Set" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white" required>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Category</label>
+            <select id="expCategorySelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white">
+              <option value="Utilities">Utilities & Power</option>
+              <option value="Salaries">Salaries & Wages</option>
+              <option value="Rent">Factory Shed Rent</option>
+              <option value="Logistics">Logistics & Fuel</option>
+              <option value="Maintenance">Maintenance & Spares</option>
+              <option value="Compliance">BIS & Lab Testing</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Amount (₹)</label>
+            <input id="expAmountInput" type="number" placeholder="5000" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white" required>
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="App.closeModal('expenseModal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CRM MODAL: CUSTOMER / PROSPECT ==================== -->
+  <div id="crmCustomerModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[70] flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 id="crmCustomerModalTitle" class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <span>👥</span> Add New Customer
+        </h3>
+        <button type="button" onclick="document.getElementById('crmCustomerModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">✕</button>
+      </div>
+
+      <form onsubmit="event.preventDefault(); CrmModule.saveCustomer();" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Status (অবস্থা)</label>
+          <select id="crm_f_status" class="w-full px-3 py-2 rounded-xl border border-lime-500/50 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white">
+            <option value="customer">Customer (Active B2B Client)</option>
+            <option value="prospect">Prospect (In Talks / Sampling)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Name (নাম) *</label>
+            <input id="crm_f_name" type="text" placeholder="e.g. Subhasish Ghosh" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white" required>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Company / Brand (ঐচ্ছিক)</label>
+            <input id="crm_f_company" type="text" placeholder="e.g. Blue Bean Cafe" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Phone Number (নম্বর) *</label>
+            <input id="crm_f_phone" type="text" placeholder="e.g. 9830112233" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono font-bold text-slate-900 dark:text-white" required>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Order Type (ধরন)</label>
+            <select id="crm_f_type" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white">
+              <option value="corporate">Corporate</option>
+              <option value="wedding">Wedding</option>
+              <option value="birthday">Birthday</option>
+              <option value="event">Event</option>
+              <option value="cafe">Cafe</option>
+              <option value="restaurant">Restaurant</option>
+              <option value="sweetshop">Sweet Shop</option>
+              <option value="grocery">Grocery Shop</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Order Date (অর্ডার তারিখ)</label>
+            <input id="crm_f_date" type="date" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px] font-semibold">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Delivery Date (ডেলিভারি তারিখ)</label>
+            <input id="crm_f_delivered_date" type="date" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px]">
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Follow-up Date (ফলো-আপ)</label>
+            <input id="crm_f_followup" type="date" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px]">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Bottles (পরিমাণ)</label>
+            <input id="crm_f_qty" type="number" placeholder="1000" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Price/pc (₹)</label>
+            <input id="crm_f_price" type="number" step="0.1" placeholder="7.5" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Referral Source (রেফারেল)</label>
+          <select id="crm_f_ref_select" onchange="CrmModule.handleRefSelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white">
+            <!-- Populated dynamically with Birddogs -->
+          </select>
+          <input id="crm_f_ref" type="text" placeholder="Type custom referral..." class="w-full mt-2 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs hidden">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Location / Address (কাজ / এলাকা)</label>
+          <div class="flex gap-2">
+            <input id="crm_f_job" type="text" placeholder="Address, landmark or locality..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+            <button type="button" onclick="CrmModule.openMapModal()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs transition flex items-center gap-1 shrink-0">
+              🗺️ Map
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Personal Notes (ব্যক্তিগত নোট)</label>
+            <textarea id="crm_f_personal" rows="2" placeholder="Owner preferences, family notes, delivery timings..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Order / Label Requirements</label>
+            <textarea id="crm_f_notes" rows="2" placeholder="Label colors, finish, QR details..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"></textarea>
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="document.getElementById('crmCustomerModal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button id="crmCustomerSaveBtn" type="submit" class="px-5 py-2 rounded-xl bg-lime-500 hover:bg-lime-600 text-slate-950 font-black text-xs transition shadow-md shadow-lime-500/20">Save Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CRM MODAL: BIRDDOG PARTNER ==================== -->
+  <div id="crmBirddogModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[70] flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 id="crmBirddogModalTitle" class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <span>🦅</span> Add New Birddog Partner
+        </h3>
+        <button type="button" onclick="document.getElementById('crmBirddogModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">✕</button>
+      </div>
+
+      <form onsubmit="event.preventDefault(); CrmModule.saveBirddog();" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Partner Name (নাম) *</label>
+            <input id="crm_b_name" type="text" placeholder="e.g. Subhasish Ghosh" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold" required>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Phone Number (নম্বর) *</label>
+            <input id="crm_b_phone" type="text" placeholder="e.g. 9834556677" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono font-bold" required>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Role / Profession / Network</label>
+          <input id="crm_b_job" type="text" placeholder="e.g. Event Decorator / Catering Partner" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Referred Qty</label>
+            <input id="crm_b_qty" type="number" placeholder="2" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Commission Paid (₹)</label>
+            <input id="crm_b_price" type="number" placeholder="1500" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Last Contact</label>
+            <input id="crm_b_date" type="date" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px]">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Next Contact</label>
+            <input id="crm_b_followup" type="date" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px]">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Network & Referral Notes</label>
+          <textarea id="crm_b_notes" rows="3" placeholder="Where they refer, catering partners, banquet connections..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"></textarea>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="document.getElementById('crmBirddogModal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button id="crmBirddogSaveBtn" type="submit" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition shadow-md shadow-purple-500/20">Save Partner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CRM MODAL: CLIENT HISTORY DRAWER ==================== -->
+  <div id="crmClientHistoryModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div id="crmClientHistoryContent" class="flex flex-col flex-1 overflow-hidden">
+        <!-- Loaded dynamically by CrmModule.showClientHistory -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CRM MODAL: FOLLOW-UP LOG HISTORY ==================== -->
+  <div id="crmFollowUpHistoryModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[75] flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="text-sm font-black uppercase tracking-wider text-rose-600 flex items-center gap-2">
+          <span>📜</span> WhatsApp Follow-up Log History
+        </h3>
+        <button type="button" onclick="document.getElementById('crmFollowUpHistoryModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">✕</button>
+      </div>
+      <div id="crmFollowUpHistoryContent" class="space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== CRM MODAL: DETAIL VIEW ==================== -->
+  <div id="crmDetailModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex justify-end">
+        <button type="button" onclick="document.getElementById('crmDetailModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">✕</button>
+      </div>
+      <div id="crmDetailContent"></div>
+      <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 gap-2 flex-wrap">
+        <button id="crmDetailDeleteBtn" class="px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 font-bold text-xs transition border border-rose-500/30">Delete Record</button>
+        <div class="flex items-center gap-2">
+          <button id="crmDetailEditBtn" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition shadow-sm">Edit Record</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CRM MODAL: HISAB / DUAL LEDGER ==================== -->
+  <div id="crmHisabModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[75] flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-3xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <span>💰</span> Dual-Ledger Hisab & Payment Balance
+        </h3>
+        <button type="button" onclick="CrmModule.closeHisabModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">✕</button>
+      </div>
+      <div id="crmHisabContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== CRM MODAL: BIRDDOG HISAB ==================== -->
+  <div id="crmBirddogHisabModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[75] flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <span>🦅</span> Birddog Referral & Commission Ledger
+        </h3>
+        <button type="button" onclick="CrmModule.closeBirddogHisabModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">✕</button>
+      </div>
+      <div id="crmBirddogHisabContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== CRM MODAL: NEXT FOLLOW-UP SCHEDULER ==================== -->
+  <div id="crmNextFuModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[80] flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xs shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+        <h4 class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">Schedule Next Follow-up</h4>
+        <button type="button" onclick="document.getElementById('crmNextFuModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-semibold text-slate-500">Pick Next Follow-up Date:</label>
+        <input type="date" id="crmNextFuDate" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold">
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" onclick="CrmModule.setNextFuDays(7)" class="flex-1 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-bold hover:bg-slate-100">+7 Days</button>
+        <button type="button" onclick="CrmModule.setNextFuDays(15)" class="flex-1 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-bold hover:bg-slate-100">+15 Days</button>
+        <button type="button" onclick="CrmModule.setNextFuDays(30)" class="flex-1 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-bold hover:bg-slate-100">+1 Month</button>
+      </div>
+
+      <div class="pt-2 flex justify-end gap-2">
+        <button type="button" onclick="document.getElementById('crmNextFuModal').classList.add('hidden')" class="px-3 py-1.5 text-xs text-slate-500">Cancel</button>
+        <button type="button" onclick="CrmModule.confirmNextFu()" class="px-4 py-1.5 rounded-xl bg-lime-500 hover:bg-lime-600 text-slate-950 font-black text-xs transition">Confirm Date</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CRM MODAL: LEAFLET MAP PICKER ==================== -->
+  <div id="crmMapModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[90] flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+        <h4 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <span>📍</span> Select Client Outlet Location on Map
+        </h4>
+        <button type="button" onclick="document.getElementById('crmMapModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <div id="crmMapView" class="h-80 w-full rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-100"></div>
+
+      <div class="flex items-center gap-3">
+        <div id="crmMapAddress" class="flex-1 text-xs text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 truncate">
+          Click map or drag marker to set address...
+        </div>
+        <button type="button" onclick="CrmModule.confirmMapLocation()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shrink-0">
+          📍 Use Location
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRM Floating Toast -->
+  <div id="crmToast"></div>
+
+  <!-- Firebase Auth Security Lock Screen -->
+  <div id="firebaseAuthGate" class="fixed inset-0 z-[9999] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm shadow-2xl p-6 space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 rounded-2xl bg-sky-600/10 text-sky-500 flex items-center justify-center mx-auto text-2xl">🔐</div>
+        <h2 class="text-lg font-black text-slate-900 dark:text-white tracking-tight">Bottle CRM — Admin Login</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">শুধুমাত্র অ্যাডমিন অ্যাক্সেস। লগইন করতে আপনার Email ও Password দিন।</p>
+      </div>
+      <form id="firebaseLoginForm" onsubmit="event.preventDefault(); window.FirebaseSync && window.FirebaseSync.handleLoginSubmit();" class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Admin Email</label>
+          <input type="email" id="fbAuthEmail" required autocomplete="email" placeholder="admin@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Password</label>
+          <input type="password" id="fbAuthPass" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-sky-500 focus:outline-none">
+        </div>
+        <div id="fbAuthError" class="hidden text-xs font-bold text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></div>
+        <button type="submit" id="fbAuthBtn" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-sm transition shadow-md">
+          🔓 Login & Unlock CRM
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDKs (Free Spark Plan) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <!-- Application Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/firebase-sync.js"></script>
+  <script src="js/modules/dashboard.js"></script>
+  <script src="js/modules/ideas.js"></script>
+  <script src="js/modules/products.js"></script>
+  <script src="js/modules/production.js"></script>
+  <script src="js/modules/finance.js"></script>
+  <script src="js/modules/crm.js"></script>
+  <script src="js/modules/customers.js"></script>
+  <script src="js/modules/orders.js"></script>
+  <script src="js/modules/marketing.js"></script>
+  <script src="js/modules/design.js"></script>
+  <script src="js/modules/legal.js"></script>
+  <script src="js/modules/suppliers.js"></script>
+  <script src="js/modules/learning.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
