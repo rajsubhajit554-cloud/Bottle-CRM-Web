@@ -273,6 +273,11 @@ function syncSheetAll_(sheet, headers, matrix) {
   }
 }
 
+function setupDriveFolder() {
+  const file = getOrCreateDriveBackupFile_();
+  Logger.log('Ready in folder "' + DRIVE_FOLDER_NAME + '": ' + file.getName());
+}
+
 function doGet() {
   return jsonResponse_({ ok: true, message: 'Bottle CRM Google Sheet Sync is active.' });
 }
