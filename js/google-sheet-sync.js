@@ -109,18 +109,32 @@
   async function postToSheet(payload, useKeepalive) {
     if (!isConfigured()) return { ok: false, error: 'WEBAPP_URL not set' };
 
-    const opts = {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    };
-    if (useKeepalive) opts.keepalive = true;
+    const maxAttempts = useKeepalive ? 1 : 3;
+    let lastErr = null;
 
-    const res = await fetch(WEBAPP_URL, opts);
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const opts = {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        };
+        if (useKeepalive) opts.keepalive = true;
+
+        const res = await fetch(WEBAPP_URL, opts);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return await res.json();
+      } catch (err) {
+        lastErr = err;
+        if (attempt < maxAttempts) {
+          await new Promise((r) => setTimeout(r, 1200 * attempt));
+        }
+      }
     }
-    return await res.json();
+
+    throw lastErr || new Error('Network error');
   }
 
   function isUserTyping() {
@@ -250,7 +264,7 @@
         }
       } catch (err) {
         console.warn('[GoogleDriveSync] Load error:', err);
-        showNotify('⚠️ Google Drive কানেকশন সমস্যা', 'error');
+        showNotify('⚠️ Google Drive কানেকশন সমস্যা (' + (err && err.message ? err.message : 'Retry failed') + ')', 'error');
       }
     },
 
