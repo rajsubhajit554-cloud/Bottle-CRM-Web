@@ -176,7 +176,7 @@
         }
       }
 
-      if (Array.isArray(backup.crmCustomers) && backup.crmCustomers.length > 0) {
+      if (Array.isArray(backup.crmCustomers)) {
         const crmJson = JSON.stringify(backup.crmCustomers);
         if (localStorage.getItem(crmKey) !== crmJson) {
           localStorage.setItem(crmKey, crmJson);

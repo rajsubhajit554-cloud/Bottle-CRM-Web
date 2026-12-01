@@ -46,23 +46,37 @@ const DRIVE_FILE_PROP_KEY = 'DRIPZA_BACKUP_FILE_ID';
 const FIREBASE_API_KEY = 'AIzaSyBjm_Fa1wLWDhKedgbrmvh9qckalfQWiho';
 
 function verifyFirebaseToken_(idToken) {
-  if (!idToken) return null;
+  if (!idToken) return { user: null, error: 'Missing login token' };
   try {
     const url = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + encodeURIComponent(FIREBASE_API_KEY);
     const res = UrlFetchApp.fetch(url, {
       method: 'post',
       contentType: 'application/json',
+      headers: {
+        Referer: 'https://bottle-crm-59c58.firebaseapp.com/'
+      },
       payload: JSON.stringify({ idToken: String(idToken) }),
       muteHttpExceptions: true
     });
-    if (res.getResponseCode() !== 200) return null;
-    const data = JSON.parse(res.getContentText());
-    if (data && Array.isArray(data.users) && data.users.length > 0) {
-      return data.users[0];
+    const code = res.getResponseCode();
+    const text = res.getContentText();
+    if (code !== 200) {
+      let msg = 'HTTP ' + code;
+      try {
+        const errJson = JSON.parse(text);
+        if (errJson && errJson.error && errJson.error.message) {
+          msg = errJson.error.message;
+        }
+      } catch (ignore) {}
+      return { user: null, error: 'Token verify failed (' + msg + ')' };
     }
-    return null;
+    const data = JSON.parse(text);
+    if (data && Array.isArray(data.users) && data.users.length > 0) {
+      return { user: data.users[0], error: null };
+    }
+    return { user: null, error: 'No matching Firebase user found' };
   } catch (e) {
-    return null;
+    return { user: null, error: 'Verify exception: ' + String(e) };
   }
 }
 
@@ -275,7 +289,15 @@ function syncSheetAll_(sheet, headers, matrix) {
 
 function setupDriveFolder() {
   const file = getOrCreateDriveBackupFile_();
-  Logger.log('Ready in folder "' + DRIVE_FOLDER_NAME + '": ' + file.getName());
+  const url = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + encodeURIComponent(FIREBASE_API_KEY);
+  const res = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Referer: 'https://bottle-crm-59c58.firebaseapp.com/' },
+    payload: JSON.stringify({ idToken: 'test' }),
+    muteHttpExceptions: true
+  });
+  Logger.log('Ready in folder "' + DRIVE_FOLDER_NAME + '": ' + file.getName() + ' | Auth API HTTP: ' + res.getResponseCode());
 }
 
 function doGet() {
@@ -291,9 +313,9 @@ function doPost(e) {
     const action = payload.action || 'ping';
 
     if (action === 'getBackup') {
-      const authUser = verifyFirebaseToken_(payload.idToken);
-      if (!authUser) {
-        return jsonResponse_({ ok: false, error: 'Unauthorized: invalid or expired login token' });
+      const authRes = verifyFirebaseToken_(payload.idToken);
+      if (!authRes.user) {
+        return jsonResponse_({ ok: false, error: 'Unauthorized: ' + authRes.error });
       }
       const file = getOrCreateDriveBackupFile_();
       const content = file.getBlob().getDataAsString() || '{}';
@@ -318,10 +340,11 @@ function doPost(e) {
     }
 
     if (action === 'saveBackup') {
-      const authUser = verifyFirebaseToken_(payload.idToken);
-      if (!authUser) {
-        return jsonResponse_({ ok: false, error: 'Unauthorized: invalid or expired login token' });
+      const authRes = verifyFirebaseToken_(payload.idToken);
+      if (!authRes.user) {
+        return jsonResponse_({ ok: false, error: 'Unauthorized: ' + authRes.error });
       }
+      const authUser = authRes.user;
       const backup = payload.backup;
       if (!backup || typeof backup !== 'object') {
         return jsonResponse_({ ok: false, error: 'Missing backup payload' });

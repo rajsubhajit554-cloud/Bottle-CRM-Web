@@ -58,19 +58,15 @@ const CrmModule = {
       const stored = localStorage.getItem(this.KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length >= 10) {
+        if (Array.isArray(parsed)) {
           this.customers = parsed;
-        } else {
-          this.customers = this.getDemoData();
-          this.save();
+          return;
         }
-      } else {
-        this.customers = this.getDemoData();
-        this.save();
       }
+      this.customers = [];
     } catch (e) {
       console.error('Error loading CRM data:', e);
-      this.customers = this.getDemoData();
+      this.customers = [];
     }
   },
 
