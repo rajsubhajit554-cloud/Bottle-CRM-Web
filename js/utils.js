@@ -24,6 +24,9 @@ const DB = {
   save(data) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      if (window.LocalFileSync) {
+        window.LocalFileSync.notifyDataChanged();
+      }
       if (window.FirebaseSync) {
         window.FirebaseSync.saveMain(data);
       }

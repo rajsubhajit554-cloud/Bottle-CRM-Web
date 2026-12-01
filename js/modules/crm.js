@@ -48,8 +48,10 @@ const CrmModule = {
     this.load();
     this.initShortcuts();
     this.updateUndoRedoUI();
-    this.initAutoSave();
-    this.updateAutoSaveStatusUI();
+    if (!window.LocalFileSync) {
+      this.initAutoSave();
+      this.updateAutoSaveStatusUI();
+    }
   },
 
   /* ── PERSISTENCE & HISTORY ── */
@@ -73,11 +75,14 @@ const CrmModule = {
   save() {
     try {
       localStorage.setItem(this.KEY, JSON.stringify(this.customers));
+      if (window.LocalFileSync) {
+        window.LocalFileSync.notifyDataChanged();
+      }
       if (window.FirebaseSync) {
         window.FirebaseSync.saveCrm(this.customers);
       }
       this.isDirty = true;
-      if (this.fileHandle) {
+      if (!window.LocalFileSync && this.fileHandle) {
         this.autoSaveToFile();
       }
     } catch (e) {
@@ -3185,6 +3190,9 @@ const CrmModule = {
   },
 
   async exportData(forceNew = false) {
+    if (window.LocalFileSync) {
+      return window.LocalFileSync.saveFile(forceNew);
+    }
     const payload = {
       app: 'Dripza Water CRM',
       version: '2.4',
@@ -3248,6 +3256,9 @@ const CrmModule = {
   },
 
   async openFile() {
+    if (window.LocalFileSync) {
+      return window.LocalFileSync.openFile();
+    }
     try {
       if (window.showOpenFilePicker) {
         const [handle] = await window.showOpenFilePicker({

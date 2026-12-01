@@ -343,13 +343,13 @@
             <span class="hidden xl:inline text-[11px]">Redo</span>
           </button>
           <!-- Save JSON Button (ALWAYS PROMINENT ON MOBILE & DESKTOP) -->
-          <button id="crmBtnSave" onclick="CrmModule.exportData()" class="px-2 py-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 border border-emerald-500/40 text-xs font-bold transition shadow-xs flex items-center gap-1 shrink-0" title="Save / Connect CRM JSON to Disk (Auto-save enabled once connected)">
+          <button id="crmBtnSave" onclick="window.LocalFileSync ? LocalFileSync.saveFile() : CrmModule.exportData()" class="px-2 py-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 border border-emerald-500/40 text-xs font-bold transition shadow-xs flex items-center gap-1 shrink-0" title="Save / Connect JSON File (Auto-saves all website changes once connected)">
             <span id="crmSaveIndicator" class="hidden w-2 h-2 rounded-full bg-emerald-500 animate-pulse mr-0.5"></span>
             <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
             <span id="crmSaveBtnText" class="inline text-[11px] font-bold">Save</span>
           </button>
           <!-- Open File Button -->
-          <button onclick="CrmModule.openFile()" class="px-2 py-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-400 border border-sky-500/30 text-xs font-bold transition shadow-xs flex items-center gap-1 shrink-0" title="Open / Load CRM JSON File">
+          <button onclick="window.LocalFileSync ? LocalFileSync.openFile() : CrmModule.openFile()" class="px-2 py-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-400 border border-sky-500/30 text-xs font-bold transition shadow-xs flex items-center gap-1 shrink-0" title="Open / Load JSON File (Auto-saves all website changes to it)">
             <i data-lucide="folder-open" class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0"></i>
             <span class="inline text-[11px]">Open</span>
           </button>
@@ -1128,6 +1128,7 @@
   <!-- Application Scripts -->
   <script src="js/data.js"></script>
   <script src="js/utils.js"></script>
+  <script src="js/local-file-sync.js"></script>
   <script src="js/firebase-sync.js"></script>
   <script src="js/google-sheet-sync.js"></script>
   <script src="js/modules/dashboard.js"></script>

@@ -1,6 +1,5 @@
 /**
  * Dripza Water - Firebase Authentication (Login Only)
- * Firestore database saving is disabled; all cloud data syncs to Google Drive via Google Apps Script.
  */
 
 (function () {
@@ -32,14 +31,8 @@
         const gate = document.getElementById('firebaseAuthGate');
         if (user) {
           if (gate) gate.classList.add('hidden');
-          if (window.GoogleSheetSync && typeof window.GoogleSheetSync.onUserLoggedIn === 'function') {
-            window.GoogleSheetSync.onUserLoggedIn(user);
-          }
         } else {
           if (gate) gate.classList.remove('hidden');
-          if (window.GoogleSheetSync && typeof window.GoogleSheetSync.onUserLoggedOut === 'function') {
-            window.GoogleSheetSync.onUserLoggedOut();
-          }
         }
       });
     } catch (e) {
@@ -89,27 +82,12 @@
       }
     },
 
-    // Firestore saving disabled: route saves to Google Drive backup sync
-    saveMain() {
-      if (!currentUser) return;
-      if (window.GoogleSheetSync && typeof window.GoogleSheetSync.scheduleDriveBackup === 'function') {
-        window.GoogleSheetSync.scheduleDriveBackup();
-      }
-    },
+    // Cloud database saving disabled (Login only)
+    saveMain() {},
 
-    saveCrm() {
-      if (!currentUser) return;
-      if (window.GoogleSheetSync && typeof window.GoogleSheetSync.scheduleDriveBackup === 'function') {
-        window.GoogleSheetSync.scheduleDriveBackup();
-      }
-    },
+    saveCrm() {},
 
-    syncAllNow() {
-      if (!currentUser) return;
-      if (window.GoogleSheetSync && typeof window.GoogleSheetSync.saveBackupToDrive === 'function') {
-        return window.GoogleSheetSync.saveBackupToDrive(true);
-      }
-    }
+    syncAllNow() {}
   };
 
   window.addEventListener('load', initFirebase);
