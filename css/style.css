@@ -580,7 +580,7 @@ input:focus, select:focus, textarea:focus {
   overflow-x: auto;
   overflow-y: auto;
   max-width: 100%;
-  max-height: 335px; /* Exactly 7 client rows visible in front viewport, remaining scrollable */
+  max-height: 423px; /* 9 client rows visible, remaining scrollable */
 }
 
 .b2b-excel-table {
@@ -720,16 +720,26 @@ input:focus, select:focus, textarea:focus {
 
 .notepad-textarea {
   width: 100%;
-  min-height: 420px;
+  min-height: 440px;
   background: transparent;
   border: none;
   outline: none;
   resize: vertical;
   line-height: 1.8;
   font-family: var(--font-sans);
-  font-size: 14.5px;
+  font-size: 15px;
   cursor: text;
 }
+
+.obsidian-preview h1 { font-size: 1.6rem; font-weight: 800; margin: 0.9rem 0 0.4rem; }
+.obsidian-preview h2 { font-size: 1.3rem; font-weight: 700; margin: 0.8rem 0 0.35rem; }
+.obsidian-preview h3 { font-size: 1.1rem; font-weight: 700; margin: 0.7rem 0 0.3rem; }
+.obsidian-preview p { margin: 0.45rem 0; line-height: 1.75; }
+.obsidian-preview ul { list-style: disc; padding-left: 1.4rem; margin: 0.4rem 0; }
+.obsidian-preview blockquote { border-left: 3px solid #8b5cf6; padding-left: 0.85rem; color: #94a3b8; margin: 0.5rem 0; }
+.obsidian-preview code { font-family: var(--font-mono); font-size: 0.85em; padding: 0.1rem 0.35rem; border-radius: 0.3rem; background: rgba(139, 92, 246, 0.12); color: #a78bfa; }
+.obsidian-wikilink { color: #8b5cf6; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-weight: 600; }
+.obsidian-wikilink:hover { color: #a78bfa; }
 
 .notepad-item.active {
   background: rgba(14, 165, 233, 0.08);
@@ -741,6 +751,80 @@ input:focus, select:focus, textarea:focus {
   background: rgba(14, 165, 233, 0.15);
   border-color: #38bdf8 !important;
   border-left-width: 4px !important;
+}
+
+/* ========================================================
+   PC / DESKTOP VERSION: LARGER BOTTLE CRM VIEW
+   ======================================================== */
+@media (min-width: 1024px) {
+  body[data-module="crm"] #main-content {
+    max-width: 100%;
+    padding: 1.75rem 2.25rem;
+  }
+
+  body[data-module="ideas"] #main-content {
+    max-width: 100%;
+    padding: 1.25rem 1.75rem;
+  }
+
+  body[data-module="crm"] .crm-stats-grid {
+    gap: 0.75rem;
+  }
+
+  body[data-module="crm"] .crm-stat-card {
+    padding: 0.75rem 1rem;
+    border-radius: 0.9rem;
+  }
+
+  body[data-module="crm"] .crm-stat-num {
+    font-size: 1.45rem;
+  }
+
+  body[data-module="crm"] .crm-stat-label {
+    font-size: 0.72rem;
+    margin-top: 0.2rem;
+  }
+
+  body[data-module="crm"] .b2b-excel-scroll {
+    max-height: 534px; /* 9 client rows visible on PC, remaining scrollable */
+  }
+
+  body[data-module="crm"] .b2b-excel-table {
+    font-size: 14px;
+  }
+
+  body[data-module="crm"] .b2b-excel-th {
+    font-size: 13px;
+    padding: 12px 14px;
+  }
+
+  body[data-module="crm"] .b2b-excel-td {
+    font-size: 13.5px;
+    padding: 11px 14px;
+  }
+
+  body[data-module="crm"] .b2b-excel-tfoot-td {
+    font-size: 13.5px;
+    padding: 12px 14px;
+  }
+
+  body[data-module="crm"] .crm-cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.25rem;
+  }
+
+  body[data-module="crm"] .customer-card {
+    padding: 1.35rem;
+  }
+
+  body[data-module="crm"] .crm-act-btn {
+    font-size: 12.5px;
+    padding: 0.45rem 0.75rem;
+  }
+
+  body[data-module="crm"] .fu-item {
+    padding: 1rem 1.25rem;
+  }
 }
 
 /* ========================================================

@@ -39,8 +39,10 @@
   function formatRow(c) {
     const orderQty = Number(c.qty) || 0;
     const deliveredQty = c.deliveredQty !== undefined ? Number(c.deliveredQty) : orderQty;
+    const costPrice = c.costPrice !== undefined ? Number(c.costPrice) : (c.notes && c.notes.includes('1L') ? 6.10 : (c.notes && c.notes.includes('250ml') ? 2.30 : 3.20));
     const sellPrice = Number(c.price) || 5.50;
     const totalSale = deliveredQty * sellPrice;
+    const profitPrice = totalSale - (deliveredQty * costPrice);
     const advancePayment = (c.payments || []).reduce((s, p) => s + Number(p.amount), 0) + (c.advancePayment || 0);
     const pendingPayment = Math.max(
       0,
@@ -67,6 +69,10 @@
       address: c.job || '',
       orderQty: orderQty,
       deliveredDate: fmtDate(c.deliveredDate || c.date || c.createdAt),
+      costPrice: Number(costPrice.toFixed(2)),
+      sellPrice: Number(sellPrice.toFixed(2)),
+      totalSale: Math.round(totalSale),
+      profitPrice: Math.round(profitPrice),
       advancePayment: Math.round(advancePayment),
       pendingPayment: Math.round(pendingPayment),
       nextFollowUpDate: fmtDate(c.followup),

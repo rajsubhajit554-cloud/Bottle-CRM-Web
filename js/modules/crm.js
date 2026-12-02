@@ -1266,7 +1266,7 @@ const CrmModule = {
     if (excelRows.length === 0) {
       return `
         <tr>
-          <td colspan="7" class="text-center py-12 text-slate-400 text-xs font-medium">
+          <td colspan="11" class="text-center py-12 text-slate-400 text-xs font-medium">
             🔍 No customers found matching "${this.customerSearchQuery || ''}"
           </td>
         </tr>
@@ -1297,12 +1297,32 @@ const CrmModule = {
           ${this.fmtDate(r.deliveredDate)}
         </td>
 
-        <!-- 5. ADVANCE PAYMENT -->
+        <!-- 5. Cost Price -->
+        <td class="b2b-excel-td font-mono text-right text-slate-600 dark:text-slate-300">
+          ₹${Number(r.costPrice).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+        </td>
+
+        <!-- 6. Sell Price -->
+        <td class="b2b-excel-td font-mono text-right font-semibold text-sky-700 dark:text-sky-400">
+          ₹${Number(r.price).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+        </td>
+
+        <!-- 7. Total Sale -->
+        <td class="b2b-excel-td font-mono text-right font-bold text-slate-900 dark:text-white">
+          ₹${Math.round(r.totalSale).toLocaleString('en-IN')}
+        </td>
+
+        <!-- 8. Profit Price -->
+        <td class="b2b-excel-td font-mono text-right font-bold ${r.profit < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">
+          ₹${Math.round(r.profit).toLocaleString('en-IN')}
+        </td>
+
+        <!-- 9. ADVANCE PAYMENT -->
         <td class="b2b-excel-td font-mono text-right font-bold text-emerald-600 dark:text-emerald-400">
           ₹${Math.round(r.advancePayment).toLocaleString()}
         </td>
 
-        <!-- 6. PRENDING PAYMENT -->
+        <!-- 10. PRENDING PAYMENT -->
         <td class="b2b-excel-td font-mono text-right font-bold">
           ${r.pendingPayment > 0 
             ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px]">₹${Math.round(r.pendingPayment).toLocaleString()}</span>`
@@ -1327,6 +1347,8 @@ const CrmModule = {
 
   renderCustomerTableFootHTML(excelRows) {
     const sumOrderQty = excelRows.reduce((s, r) => s + r.qty, 0);
+    const sumTotalSale = excelRows.reduce((s, r) => s + r.totalSale, 0);
+    const sumProfit = excelRows.reduce((s, r) => s + r.profit, 0);
     const sumAdvance = excelRows.reduce((s, r) => s + r.advancePayment, 0);
     const sumPending = excelRows.reduce((s, r) => s + r.pendingPayment, 0);
 
@@ -1336,6 +1358,10 @@ const CrmModule = {
         <td class="b2b-excel-tfoot-td"></td>
         <td class="b2b-excel-tfoot-td font-mono text-right font-black">${sumOrderQty.toLocaleString()}</td>
         <td class="b2b-excel-tfoot-td"></td>
+        <td class="b2b-excel-tfoot-td"></td>
+        <td class="b2b-excel-tfoot-td"></td>
+        <td class="b2b-excel-tfoot-td font-mono text-right font-black text-slate-900 dark:text-white">₹${Math.round(sumTotalSale).toLocaleString('en-IN')}</td>
+        <td class="b2b-excel-tfoot-td font-mono text-right font-black ${sumProfit < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">₹${Math.round(sumProfit).toLocaleString('en-IN')}</td>
         <td class="b2b-excel-tfoot-td font-mono text-right font-black text-emerald-600 dark:text-emerald-400">₹${Math.round(sumAdvance).toLocaleString()}</td>
         <td class="b2b-excel-tfoot-td font-mono text-right font-black text-amber-600 dark:text-amber-400">₹${Math.round(sumPending).toLocaleString()}</td>
         <td class="b2b-excel-tfoot-td"></td>
@@ -1380,8 +1406,11 @@ const CrmModule = {
             </div>
 
             <div class="crm-tags mb-2">
-              <span class="crm-tag t-bottles">${r.qty} bottles</span>
-              <span class="crm-tag t-money">₹${Math.round(r.totalSale).toLocaleString()}</span>
+              <span class="crm-tag t-bottles">${r.qty} peti</span>
+              <span class="crm-tag" style="background:#f1f5f9;color:#475569;border-color:#cbd5e1;">Cost ₹${Number(r.costPrice).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+              <span class="crm-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">Sell ₹${Number(r.price).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+              <span class="crm-tag t-money">Sale ₹${Math.round(r.totalSale).toLocaleString('en-IN')}</span>
+              <span class="crm-tag" style="background:#ecfdf5;color:#059669;border-color:#a7f3d0;">Profit ₹${Math.round(r.profit).toLocaleString('en-IN')}</span>
               ${r.pendingPayment > 0 ? `<span class="crm-tag t-urgent">Due ₹${Math.round(r.pendingPayment).toLocaleString()}</span>` : `<span class="crm-tag" style="background:#ecfdf5;color:#059669;border-color:#a7f3d0;">✓ Paid</span>`}
               ${fuTag}
             </div>
@@ -1481,6 +1510,10 @@ const CrmModule = {
                     ${renderTh('shopName', 'Shop Name')}
                     ${renderTh('qty', 'Order Qty')}
                     ${renderTh('deliveredDate', 'Delivered Date')}
+                    ${renderTh('costPrice', 'Cost Price')}
+                    ${renderTh('price', 'Sell Price')}
+                    ${renderTh('totalSale', 'Total Sale')}
+                    ${renderTh('profit', 'Profit Price')}
                     ${renderTh('advancePayment', 'ADVANCE PAYMENT')}
                     ${renderTh('pendingPayment', 'PRENDING PAYMENT')}
                     <th class="b2b-excel-th text-center" style="cursor:default;">
@@ -2745,7 +2778,7 @@ const CrmModule = {
     document.getElementById('crmCustomerModalTitle').textContent = statusType === 'prospect' ? 'Add New Prospect' : 'Add New Customer';
     document.getElementById('crmCustomerSaveBtn').textContent = 'Save Customer';
 
-    ['name', 'company', 'phone', 'qty', 'price', 'date', 'delivered_date', 'followup', 'ref', 'job', 'personal', 'notes'].forEach(f => {
+    ['name', 'company', 'phone', 'qty', 'cost', 'price', 'date', 'delivered_date', 'followup', 'ref', 'job', 'personal', 'notes'].forEach(f => {
       const el = document.getElementById('crm_f_' + f);
       if (el) el.value = '';
     });
@@ -2768,6 +2801,7 @@ const CrmModule = {
     const typeEl = document.getElementById('crm_f_type');
     if (typeEl) typeEl.value = 'corporate';
 
+    this.updateCustomerModalTotals();
     document.getElementById('crmCustomerModal')?.classList.remove('hidden');
   },
 
@@ -2786,7 +2820,10 @@ const CrmModule = {
     document.getElementById('crm_f_phone').value = c.phone || '';
     document.getElementById('crm_f_type').value = c.type || 'corporate';
     document.getElementById('crm_f_qty').value = c.qty || '';
+    const costEl = document.getElementById('crm_f_cost');
+    if (costEl) costEl.value = c.costPrice ?? '';
     document.getElementById('crm_f_price').value = c.price || '';
+    this.updateCustomerModalTotals();
     document.getElementById('crm_f_date').value = c.date || (c.createdAt ? c.createdAt.split('T')[0] : '');
     const delDateEl = document.getElementById('crm_f_delivered_date');
     if (delDateEl) delDateEl.value = c.deliveredDate || c.date || '';
@@ -2855,6 +2892,29 @@ const CrmModule = {
     }
   },
 
+  updateCustomerModalTotals() {
+    const qty = parseFloat(document.getElementById('crm_f_qty')?.value) || 0;
+    const cost = parseFloat(document.getElementById('crm_f_cost')?.value) || 0;
+    const sell = parseFloat(document.getElementById('crm_f_price')?.value) || 0;
+
+    const totalSale = qty * sell;
+    const totalProfit = (sell - cost) * qty;
+
+    const saleEl = document.getElementById('crm_f_total_sale');
+    const profitEl = document.getElementById('crm_f_total_profit');
+    if (saleEl) {
+      saleEl.textContent = `₹${Math.round(totalSale).toLocaleString('en-IN')}`;
+    }
+    if (profitEl) {
+      profitEl.textContent = `₹${Math.round(totalProfit).toLocaleString('en-IN')}`;
+      profitEl.className = `font-mono font-extrabold ${
+        totalProfit < 0
+          ? 'text-rose-600 dark:text-rose-400'
+          : 'text-emerald-600 dark:text-emerald-400'
+      }`;
+    }
+  },
+
   saveCustomer() {
     const name = document.getElementById('crm_f_name')?.value.trim();
     const company = document.getElementById('crm_f_company')?.value.trim();
@@ -2871,6 +2931,7 @@ const CrmModule = {
       status: document.getElementById('crm_f_status')?.value || 'customer',
       type: document.getElementById('crm_f_type')?.value || 'corporate',
       qty: parseInt(document.getElementById('crm_f_qty')?.value) || 0,
+      costPrice: parseFloat(document.getElementById('crm_f_cost')?.value) || 0,
       price: parseFloat(document.getElementById('crm_f_price')?.value) || 0,
       date: document.getElementById('crm_f_date')?.value || new Date().toISOString().split('T')[0],
       deliveredDate: document.getElementById('crm_f_delivered_date')?.value || '',

@@ -44,7 +44,7 @@
   <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=3.0">
 </head>
 <body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col md:flex-row overflow-x-hidden antialiased">
 
@@ -80,220 +80,69 @@
           </button>
         </div>
 
-        <!-- 01 - BUSINESS IDEAS -->
-        <div>
-          <div class="flex items-center justify-between">
-            <button data-module="ideas" onclick="App.navigate('ideas')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
-              <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 shrink-0"></i>
-              <span class="flex-1 text-left">01 - BUSINESS IDEAS</span>
-            </button>
-            <button onclick="App.toggleSubMenu('sub-ideas')" class="p-2 text-slate-400 hover:text-slate-600">
-              <i id="sub-ideas-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
-            </button>
-          </div>
-          <div id="sub-ideas" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
-            <a onclick="App.navigate('ideas', 'New Ideas')" data-module="ideas" data-sub="New Ideas" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">New Ideas</a>
-            <a onclick="App.navigate('ideas', 'Marketing Ideas')" data-module="ideas" data-sub="Marketing Ideas" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Marketing Ideas</a>
-            <a onclick="App.navigate('ideas', 'Product Ideas')" data-module="ideas" data-sub="Product Ideas" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Product Ideas</a>
-            <a onclick="App.navigate('ideas', 'Future Plans')" data-module="ideas" data-sub="Future Plans" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Future Plans</a>
-          </div>
-        </div>
-
-        <!-- 02 - PRODUCTS -->
-        <div>
-          <div class="flex items-center justify-between">
-            <button data-module="products" onclick="App.navigate('products')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
-              <i data-lucide="cup-soda" class="w-4 h-4 text-sky-500 shrink-0"></i>
-              <span class="flex-1 text-left">02 - PRODUCTS</span>
-            </button>
-            <button onclick="App.toggleSubMenu('sub-products')" class="p-2 text-slate-400 hover:text-slate-600">
-              <i id="sub-products-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
-            </button>
-          </div>
-          <div id="sub-products" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
-            <a onclick="App.navigate('products', '500ml Bottle')" data-module="products" data-sub="500ml Bottle" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">500ml Bottle</a>
-            <a onclick="App.navigate('products', '1L Bottle')" data-module="products" data-sub="1L Bottle" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">1L Bottle</a>
-            <a onclick="App.navigate('products', 'Label Designs')" data-module="products" data-sub="Label Designs" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Label Designs</a>
-            <a onclick="App.navigate('products', 'Packaging')" data-module="products" data-sub="Packaging" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Packaging</a>
-          </div>
-        </div>
-
         <!-- 03 - PRODUCTION -->
         <div>
-          <div class="flex items-center justify-between">
-            <button data-module="production" onclick="App.navigate('production')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
-              <i data-lucide="factory" class="w-4 h-4 text-teal-500 shrink-0"></i>
-              <span class="flex-1 text-left">03 - PRODUCTION</span>
-            </button>
-            <button onclick="App.toggleSubMenu('sub-production')" class="p-2 text-slate-400 hover:text-slate-600">
-              <i id="sub-production-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
-            </button>
-          </div>
-          <div id="sub-production" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
-            <a onclick="App.navigate('production', 'Raw Materials')" data-module="production" data-sub="Raw Materials" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Raw Materials</a>
-            <a onclick="App.navigate('production', 'Production Process')" data-module="production" data-sub="Production Process" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Production Process</a>
-            <a onclick="App.navigate('production', 'Machines')" data-module="production" data-sub="Machines" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Machines</a>
-            <a onclick="App.navigate('production', 'Quality Control')" data-module="production" data-sub="Quality Control" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Quality Control (QC)</a>
-            <a onclick="App.navigate('production', 'Production Cost')" data-module="production" data-sub="Production Cost" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Production Cost</a>
-          </div>
+          <button data-module="production" onclick="App.navigate('production')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+            <i data-lucide="factory" class="w-4 h-4 text-teal-500 shrink-0"></i>
+            <span class="flex-1 text-left">03 - PRODUCTION</span>
+          </button>
         </div>
 
         <!-- 04 - FINANCE -->
         <div>
-          <div class="flex items-center justify-between">
-            <button data-module="finance" onclick="App.navigate('finance')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
-              <i data-lucide="circle-dollar-sign" class="w-4 h-4 text-emerald-500 shrink-0"></i>
-              <span class="flex-1 text-left">04 - FINANCE</span>
-            </button>
-            <button onclick="App.toggleSubMenu('sub-finance')" class="p-2 text-slate-400 hover:text-slate-600">
-              <i id="sub-finance-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
-            </button>
-          </div>
-          <div id="sub-finance" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
-            <a onclick="App.navigate('finance', 'Product Cost')" data-module="finance" data-sub="Product Cost" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Product Cost</a>
-            <a onclick="App.navigate('finance', 'Selling Price')" data-module="finance" data-sub="Selling Price" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Selling Price</a>
-            <a onclick="App.navigate('finance', 'Profit Calculation')" data-module="finance" data-sub="Profit Calculation" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Profit Calculation</a>
-            <a onclick="App.navigate('finance', 'Expenses')" data-module="finance" data-sub="Expenses" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Expenses</a>
-            <a onclick="App.navigate('finance', 'Investment')" data-module="finance" data-sub="Investment" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Investment (Capex)</a>
-          </div>
+          <button data-module="finance" onclick="App.navigate('finance')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+            <i data-lucide="circle-dollar-sign" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+            <span class="flex-1 text-left">04 - FINANCE</span>
+          </button>
         </div>
 
         <!-- 05 - CRM & SALES -->
         <div>
-          <div class="flex items-center justify-between">
-            <button data-module="crm" onclick="App.navigate('crm')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
-              <i data-lucide="zap" class="w-4 h-4 text-lime-500 shrink-0"></i>
-              <span class="flex-1 text-left font-bold text-lime-600 dark:text-lime-400">05 - SALES CRM</span>
-              <span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-lime-500/20 text-lime-600 dark:text-lime-400 uppercase">Pro</span>
-            </button>
-            <button onclick="App.toggleSubMenu('sub-crm')" class="p-2 text-slate-400 hover:text-slate-600">
-              <i id="sub-crm-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
-            </button>
-          </div>
-          <div id="sub-crm" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
-            <a onclick="App.navigate('crm', 'customers')" data-module="crm" data-sub="customers" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer font-semibold">👥 Customers App</a>
-            <a onclick="App.navigate('crm', 'prospects')" data-module="crm" data-sub="prospects" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer font-semibold">🎯 Prospects Pipeline</a>
-            <a onclick="App.navigate('crm', 'birddogs')" data-module="crm" data-sub="birddogs" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer font-semibold">🦅 Birddog Partners</a>
-            <a onclick="App.navigate('crm', 'followup')" data-module="crm" data-sub="followup" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer font-semibold">⏰ Follow-up Tracker</a>
-            <a onclick="App.navigate('crm', 'monthly')" data-module="crm" data-sub="monthly" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer font-semibold">💬 Monthly Ping (Girard)</a>
-          </div>
-        </div>
-
-        <!-- 06 - ORDERS -->
-        <div>
-          <div class="flex items-center justify-between">
-            <button data-module="orders" onclick="App.navigate('orders')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
-              <i data-lucide="package-check" class="w-4 h-4 text-sky-600 shrink-0"></i>
-              <span class="flex-1 text-left">06 - ORDERS</span>
-            </button>
-            <button onclick="App.toggleSubMenu('sub-orders')" class="p-2 text-slate-400 hover:text-slate-600">
-              <i id="sub-orders-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
-            </button>
-          </div>
-          <div id="sub-orders" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
-            <a onclick="App.navigate('orders', 'Pending Orders')" data-module="orders" data-sub="Pending Orders" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Pending Orders</a>
-            <a onclick="App.navigate('orders', 'Completed Orders')" data-module="orders" data-sub="Completed Orders" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Completed Orders</a>
-            <a onclick="App.navigate('orders', 'Order Process')" data-module="orders" data-sub="Order Process" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Order Process Workflow</a>
-          </div>
+          <button data-module="crm" onclick="App.navigate('crm')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+            <i data-lucide="zap" class="w-4 h-4 text-lime-500 shrink-0"></i>
+            <span class="flex-1 text-left font-bold text-lime-600 dark:text-lime-400">05 - SALES CRM</span>
+            <span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-lime-500/20 text-lime-600 dark:text-lime-400 uppercase">Pro</span>
+          </button>
         </div>
 
         <!-- 07 - MARKETING -->
         <div>
-          <div class="flex items-center justify-between">
-            <button data-module="marketing" onclick="App.navigate('marketing')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
-              <i data-lucide="megaphone" class="w-4 h-4 text-pink-500 shrink-0"></i>
-              <span class="flex-1 text-left">07 - MARKETING</span>
-            </button>
-            <button onclick="App.toggleSubMenu('sub-marketing')" class="p-2 text-slate-400 hover:text-slate-600">
-              <i id="sub-marketing-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
-            </button>
-          </div>
-          <div id="sub-marketing" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
-            <a onclick="App.navigate('marketing', 'Instagram')" data-module="marketing" data-sub="Instagram" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Instagram</a>
-            <a onclick="App.navigate('marketing', 'Facebook')" data-module="marketing" data-sub="Facebook" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Facebook</a>
-            <a onclick="App.navigate('marketing', 'WhatsApp')" data-module="marketing" data-sub="WhatsApp" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">WhatsApp Templates</a>
-            <a onclick="App.navigate('marketing', 'Reels Ideas')" data-module="marketing" data-sub="Reels Ideas" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Reels Ideas</a>
-            <a onclick="App.navigate('marketing', 'Advertisement')" data-module="marketing" data-sub="Advertisement" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Advertisement</a>
-            <a onclick="App.navigate('marketing', 'Sales Scripts')" data-module="marketing" data-sub="Sales Scripts" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Sales Scripts</a>
-          </div>
+          <button data-module="marketing" onclick="App.navigate('marketing')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+            <i data-lucide="megaphone" class="w-4 h-4 text-pink-500 shrink-0"></i>
+            <span class="flex-1 text-left">07 - MARKETING</span>
+          </button>
         </div>
 
         <!-- 08 - DESIGN -->
         <div>
-          <div class="flex items-center justify-between">
-            <button data-module="design" onclick="App.navigate('design')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
-              <i data-lucide="palette" class="w-4 h-4 text-purple-500 shrink-0"></i>
-              <span class="flex-1 text-left">08 - DESIGN</span>
-            </button>
-            <button onclick="App.toggleSubMenu('sub-design')" class="p-2 text-slate-400 hover:text-slate-600">
-              <i id="sub-design-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
-            </button>
-          </div>
-          <div id="sub-design" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
-            <a onclick="App.navigate('design', 'Logo')" data-module="design" data-sub="Logo" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Logo Variations</a>
-            <a onclick="App.navigate('design', 'Bottle Labels')" data-module="design" data-sub="Bottle Labels" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Bottle Labels</a>
-            <a onclick="App.navigate('design', 'Posters')" data-module="design" data-sub="Posters" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Posters & Stands</a>
-            <a onclick="App.navigate('design', 'Festival Designs')" data-module="design" data-sub="Festival Designs" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Festival Designs</a>
-            <a onclick="App.navigate('design', 'Brand Guidelines')" data-module="design" data-sub="Brand Guidelines" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Brand Guidelines</a>
-          </div>
+          <button data-module="design" onclick="App.navigate('design')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+            <i data-lucide="palette" class="w-4 h-4 text-purple-500 shrink-0"></i>
+            <span class="flex-1 text-left">08 - DESIGN</span>
+          </button>
         </div>
 
         <!-- 09 - LEGAL & LICENSE -->
         <div>
-          <div class="flex items-center justify-between">
-            <button data-module="legal" onclick="App.navigate('legal')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
-              <i data-lucide="file-check-2" class="w-4 h-4 text-amber-600 shrink-0"></i>
-              <span class="flex-1 text-left">09 - LEGAL & LICENSE</span>
-            </button>
-            <button onclick="App.toggleSubMenu('sub-legal')" class="p-2 text-slate-400 hover:text-slate-600">
-              <i id="sub-legal-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
-            </button>
-          </div>
-          <div id="sub-legal" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
-            <a onclick="App.navigate('legal', 'FSSAI')" data-module="legal" data-sub="FSSAI" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">FSSAI License</a>
-            <a onclick="App.navigate('legal', 'BIS')" data-module="legal" data-sub="BIS" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">BIS (IS:14543)</a>
-            <a onclick="App.navigate('legal', 'GST')" data-module="legal" data-sub="GST" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">GST Registration</a>
-            <a onclick="App.navigate('legal', 'Trade License')" data-module="legal" data-sub="Trade License" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Trade License</a>
-            <a onclick="App.navigate('legal', 'Documents')" data-module="legal" data-sub="Documents" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Document Vault</a>
-          </div>
+          <button data-module="legal" onclick="App.navigate('legal')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+            <i data-lucide="file-check-2" class="w-4 h-4 text-amber-600 shrink-0"></i>
+            <span class="flex-1 text-left">09 - LEGAL & LICENSE</span>
+          </button>
         </div>
 
         <!-- 10 - SUPPLIERS -->
         <div>
-          <div class="flex items-center justify-between">
-            <button data-module="suppliers" onclick="App.navigate('suppliers')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
-              <i data-lucide="truck" class="w-4 h-4 text-teal-600 shrink-0"></i>
-              <span class="flex-1 text-left">10 - SUPPLIERS</span>
-            </button>
-            <button onclick="App.toggleSubMenu('sub-suppliers')" class="p-2 text-slate-400 hover:text-slate-600">
-              <i id="sub-suppliers-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
-            </button>
-          </div>
-          <div id="sub-suppliers" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
-            <a onclick="App.navigate('suppliers', 'Bottle Supplier')" data-module="suppliers" data-sub="Bottle Supplier" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Bottle Supplier</a>
-            <a onclick="App.navigate('suppliers', 'Label Supplier')" data-module="suppliers" data-sub="Label Supplier" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Label Supplier</a>
-            <a onclick="App.navigate('suppliers', 'Printing Supplier')" data-module="suppliers" data-sub="Printing Supplier" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Printing Supplier</a>
-            <a onclick="App.navigate('suppliers', 'Other Suppliers')" data-module="suppliers" data-sub="Other Suppliers" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Other Suppliers</a>
-          </div>
+          <button data-module="suppliers" onclick="App.navigate('suppliers')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+            <i data-lucide="truck" class="w-4 h-4 text-teal-600 shrink-0"></i>
+            <span class="flex-1 text-left">10 - SUPPLIERS</span>
+          </button>
         </div>
 
         <!-- 11 - LEARNING -->
         <div>
-          <div class="flex items-center justify-between">
-            <button data-module="learning" onclick="App.navigate('learning')" class="nav-item flex-1 flex items-center gap-3 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
-              <i data-lucide="book-open" class="w-4 h-4 text-blue-500 shrink-0"></i>
-              <span class="flex-1 text-left">11 - LEARNING</span>
-            </button>
-            <button onclick="App.toggleSubMenu('sub-learning')" class="p-2 text-slate-400 hover:text-slate-600">
-              <i id="sub-learning-arrow" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform duration-200"></i>
-            </button>
-          </div>
-          <div id="sub-learning" class="hidden pl-8 pr-2 py-1 space-y-0.5 border-l border-slate-100 dark:border-slate-800 ml-5 text-[11px]">
-            <a onclick="App.navigate('learning', 'Business Books')" data-module="learning" data-sub="Business Books" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Business Books</a>
-            <a onclick="App.navigate('learning', 'Marketing')" data-module="learning" data-sub="Marketing" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Marketing Playbook</a>
-            <a onclick="App.navigate('learning', 'Sales')" data-module="learning" data-sub="Sales" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Sales Strategy</a>
-            <a onclick="App.navigate('learning', 'Skills')" data-module="learning" data-sub="Skills" class="sub-nav-item block px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 cursor-pointer">Technical Skills SOP</a>
-          </div>
+          <button data-module="learning" onclick="App.navigate('learning')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+            <i data-lucide="book-open" class="w-4 h-4 text-blue-500 shrink-0"></i>
+            <span class="flex-1 text-left">11 - LEARNING</span>
+          </button>
         </div>
 
       </nav>
@@ -304,6 +153,9 @@
       <span>Dripza OS v2.4</span>
       <button onclick="if(confirm('Reset all demo data back to default?')) DB.reset();" class="text-rose-500 hover:underline">Reset Demo DB</button>
     </div>
+
+    <!-- PC Sidebar Drag Resize Handle -->
+    <div id="sidebarResizeHandle" class="hidden md:block absolute top-0 right-0 w-1.5 h-full cursor-col-resize hover:bg-sky-500/40 active:bg-sky-500/60 transition-colors z-50" title="Drag to resize sidebar (double-click to reset)"></div>
   </aside>
 
   <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
@@ -872,14 +724,30 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Bottles (পরিমাণ)</label>
-            <input id="crm_f_qty" type="number" placeholder="1000" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold">
+        <div class="space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Peti (পরিমাণ)</label>
+              <input id="crm_f_qty" type="number" placeholder="50" oninput="CrmModule.updateCustomerModalTotals()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Per Peti Cost (₹)</label>
+              <input id="crm_f_cost" type="number" step="0.1" placeholder="100" oninput="CrmModule.updateCustomerModalTotals()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Per Peti Sell Price (₹)</label>
+              <input id="crm_f_price" type="number" step="0.1" placeholder="150" oninput="CrmModule.updateCustomerModalTotals()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold">
+            </div>
           </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Price/pc (₹)</label>
-            <input id="crm_f_price" type="number" step="0.1" placeholder="7.5" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold">
+          <div class="grid grid-cols-2 gap-2.5 px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500 dark:text-slate-400 font-semibold">Total Sale Price:</span>
+              <span id="crm_f_total_sale" class="font-mono font-extrabold text-sky-600 dark:text-sky-400">₹0</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500 dark:text-slate-400 font-semibold">Profit:</span>
+              <span id="crm_f_total_profit" class="font-mono font-extrabold text-emerald-600 dark:text-emerald-400">₹0</span>
+            </div>
           </div>
         </div>
 
@@ -1129,10 +997,11 @@
   <script src="js/data.js"></script>
   <script src="js/utils.js?v=2.5"></script>
   <script src="js/local-file-sync.js?v=2.5"></script>
+  <script src="js/vault-sync.js?v=3.2"></script>
   <script src="js/firebase-sync.js?v=2.5"></script>
   <script src="js/google-sheet-sync.js?v=2.5"></script>
   <script src="js/modules/dashboard.js"></script>
-  <script src="js/modules/ideas.js"></script>
+  <script src="js/modules/ideas.js?v=3.2"></script>
   <script src="js/modules/products.js"></script>
   <script src="js/modules/production.js"></script>
   <script src="js/modules/finance.js"></script>
@@ -1144,6 +1013,6 @@
   <script src="js/modules/legal.js"></script>
   <script src="js/modules/suppliers.js"></script>
   <script src="js/modules/learning.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=2.8"></script>
 </body>
 </html>
