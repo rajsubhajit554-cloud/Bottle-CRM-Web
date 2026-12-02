@@ -1661,10 +1661,11 @@ const CrmModule = {
             ` : ''}
           </div>
 
-          <div class="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80 mt-2">
+          <div class="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80 mt-2 flex-wrap">
             <button class="crm-act-btn" onclick="event.stopPropagation();window.location.href='tel:${c.phone}'">📞 Call</button>
             <button class="crm-act-btn" onclick="event.stopPropagation();CrmModule.waMsg('${c.id}','${c.phone}','${this.getNameForMsg(c.name)}')">💬 WA</button>
             ${this.renderDoneBtn(c)}
+            <button class="crm-act-btn" onclick="event.stopPropagation();CrmModule.openEditBirddogModal('${c.id}')">✏️ Edit</button>
             <button class="crm-act-btn" onclick="event.stopPropagation();CrmModule.showFollowUpHistory('${c.phone}')">📜 Log</button>
           </div>
         </div>
@@ -2948,9 +2949,16 @@ const CrmModule = {
   },
 
   openEditBirddogModal(id) {
-    const c = this.customers.find(x => x.id === id);
+    const c = this.customers.find(x => String(x.id) === String(id));
     if (!c) return;
-    this.editingBirddogId = id;
+    this.editingBirddogId = c.id;
+
+    const totalRefs = c.referrals && c.referrals.length
+      ? c.referrals.reduce((sum, r) => sum + (Number(r.qty) || 0), 0)
+      : (c.qty || '');
+    const totalPaid = c.payments && c.payments.length
+      ? c.payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0)
+      : (c.price || '');
 
     document.getElementById('crmBirddogModalTitle').textContent = 'Edit Birddog Partner';
     document.getElementById('crmBirddogSaveBtn').textContent = 'Update Partner';
@@ -2958,8 +2966,8 @@ const CrmModule = {
     document.getElementById('crm_b_name').value = c.name || '';
     document.getElementById('crm_b_phone').value = c.phone || '';
     document.getElementById('crm_b_job').value = c.job || '';
-    document.getElementById('crm_b_qty').value = c.qty || '';
-    document.getElementById('crm_b_price').value = c.price || '';
+    document.getElementById('crm_b_qty').value = totalRefs;
+    document.getElementById('crm_b_price').value = totalPaid;
     document.getElementById('crm_b_date').value = c.date || '';
     document.getElementById('crm_b_followup').value = c.followup || '';
     document.getElementById('crm_b_notes').value = c.notes || '';
@@ -2992,11 +3000,63 @@ const CrmModule = {
 
     let savedBirddog = null;
     if (this.editingBirddogId) {
-      const idx = this.customers.findIndex(c => c.id === this.editingBirddogId);
+      const idx = this.customers.findIndex(c => String(c.id) === String(this.editingBirddogId));
       if (idx >= 0) {
-        this.customers[idx] = { ...this.customers[idx], ...data };
-        savedBirddog = this.customers[idx];
+        const existing = this.customers[idx];
+        const oldName = existing.name;
+        const updated = { ...existing, ...data };
+
+        // Sync referrals array if it exists so edited qty is reflected everywhere
+        if (Array.isArray(existing.referrals) && existing.referrals.length > 0) {
+          const currentRefs = existing.referrals.reduce((s, r) => s + (Number(r.qty) || 0), 0);
+          if (data.qty !== currentRefs) {
+            if (data.qty <= 0) {
+              updated.referrals = [];
+            } else if (data.qty > currentRefs) {
+              updated.referrals = [
+                ...existing.referrals,
+                { qty: data.qty - currentRefs, date: data.date, timestamp: Date.now(), note: 'Manual Edit' }
+              ];
+            } else {
+              updated.referrals = [
+                { qty: data.qty, date: data.date, timestamp: Date.now(), note: 'Manual Edit' }
+              ];
+            }
+          }
+        }
+
+        // Sync payments array if it exists so edited commission paid is reflected everywhere
+        if (Array.isArray(existing.payments) && existing.payments.length > 0) {
+          const currentPaid = existing.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+          if (data.price !== currentPaid) {
+            if (data.price <= 0) {
+              updated.payments = [];
+            } else if (data.price > currentPaid) {
+              updated.payments = [
+                ...existing.payments,
+                { amount: data.price - currentPaid, date: data.date, timestamp: Date.now(), note: 'Manual Edit' }
+              ];
+            } else {
+              updated.payments = [
+                { amount: data.price, date: data.date, timestamp: Date.now(), note: 'Manual Edit' }
+              ];
+            }
+          }
+        }
+
+        // Keep linked customers' ref name updated if Birddog was renamed
+        if (oldName && oldName !== data.name) {
+          this.customers.forEach(c => {
+            if (c.status !== 'birddog' && c.ref === oldName) {
+              c.ref = data.name;
+            }
+          });
+        }
+
+        this.customers[idx] = updated;
+        savedBirddog = updated;
       }
+      this.editingBirddogId = null;
     } else {
       data.id = 'crm-bd-' + Date.now().toString();
       data.createdAt = new Date().toISOString().split('T')[0];

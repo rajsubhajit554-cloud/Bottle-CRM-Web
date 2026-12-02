@@ -134,8 +134,11 @@ function upsertInSheet_(sheet, headers, idColIndex, values, id) {
     sheet.getRange(existingRow, 1, 1, headers.length).setValues([values]);
     return { mode: 'updated', row: existingRow };
   }
-  sheet.appendRow(values);
-  return { mode: 'added', row: sheet.getLastRow() };
+  if (sheet.getLastRow() >= 2) {
+    sheet.insertRowBefore(2);
+  }
+  sheet.getRange(2, 1, 1, headers.length).setValues([values]);
+  return { mode: 'added', row: 2 };
 }
 
 function syncSheetAll_(sheet, headers, matrix) {
