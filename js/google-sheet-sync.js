@@ -130,27 +130,6 @@
     throw lastErr || new Error('Network error');
   }
 
-  function scheduleInitialSync() {
-    if (!isConfigured() || initialSyncDone) return;
-    const timer = setInterval(() => {
-      if (initialSyncDone) {
-        clearInterval(timer);
-        return;
-      }
-      const gate = document.getElementById('firebaseAuthGate');
-      const isUnlocked = !gate || gate.classList.contains('hidden');
-      if (isUnlocked && window.CrmModule && Array.isArray(window.CrmModule.customers) && window.CrmModule.customers.length > 0) {
-        initialSyncDone = true;
-        clearInterval(timer);
-        setTimeout(() => {
-          if (window.CrmModule && Array.isArray(window.CrmModule.customers)) {
-            window.GoogleSheetSync.syncAll(window.CrmModule.customers);
-          }
-        }, 2500);
-      }
-    }, 1000);
-  }
-
   window.GoogleSheetSync = {
     isConfigured,
 
@@ -192,6 +171,4 @@
       }
     }
   };
-
-  window.addEventListener('load', scheduleInitialSync);
 })();

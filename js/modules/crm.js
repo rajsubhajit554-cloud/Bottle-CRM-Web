@@ -17,6 +17,7 @@ const CrmModule = {
   customerQuickFilter: 'all',
   customerSearchQuery: '',
   customerFilterType: '',
+  customerFilterOrderDate: '',
   prospectSearchQuery: '',
   birddogSearchQuery: '',
   undoStack: [],
@@ -737,6 +738,29 @@ const CrmModule = {
     return 'ok';
   },
 
+  isOrderDeliveredBlue(c) {
+    if (!c || c.status === 'birddog' || c.type === 'birddog') return false;
+    return Boolean(c.production && c.production.delivery === true);
+  },
+
+  isOrderDueSoon(c) {
+    if (!c || !c.deliveredDate || c.status === 'birddog' || c.type === 'birddog') return false;
+    if (c.production && c.production.delivery === true) return false;
+    const d = this.daysUntil(c.deliveredDate);
+    return d !== null && d >= 1 && d <= 3;
+  },
+
+  isOrderPendingYellow(c) {
+    if (!c || c.status === 'birddog' || c.type === 'birddog') return false;
+    if (c.production && c.production.delivery === true) return false;
+    if (c.lastDoneDate || c.doneClickedAt || c.lastWaSent || c.waClickedAt) return false;
+    if (this.isOrderDueSoon(c)) return false;
+    const targetDate = c.deliveredDate || c.date;
+    if (!targetDate) return false;
+    const d = this.daysUntil(targetDate);
+    return d !== null && d >= 0;
+  },
+
   checkAutoAdvance() {
     const today = new Date().toISOString().split('T')[0];
     let changed = false;
@@ -807,13 +831,94 @@ const CrmModule = {
       c.production[field] = value;
       this.save();
       this.showToast(`Updated: ${field}`, 'info', 1200);
-      if (this.customerViewMode === 'cards') {
-        this.refreshActiveTab();
+      this.refreshActiveTab();
+      const dd = document.getElementById('crmProdDropdownMenu');
+      if (dd && dd.dataset.customerId === String(customerId)) {
+        this.renderProdDropdownContent(dd, c);
       }
       if (!document.getElementById('crmDetailModal')?.classList.contains('hidden')) {
         this.showDetail(customerId);
       }
     }
+  },
+
+  closeProdDropdown() {
+    const existing = document.getElementById('crmProdDropdownMenu');
+    if (existing) existing.remove();
+  },
+
+  renderProdDropdownContent(menu, c) {
+    const prod = c.production || {
+      labelDesign: false,
+      labelPrinting: false,
+      bottleFilling: false,
+      shrinkWrap: false,
+      qualityCheck: false,
+      delivery: false
+    };
+    const items = [
+      { key: 'labelDesign', label: 'Label Design' },
+      { key: 'labelPrinting', label: 'Label Printing' },
+      { key: 'bottleFilling', label: 'Bottle Filling' },
+      { key: 'shrinkWrap', label: 'Shrink Wrap' },
+      { key: 'qualityCheck', label: 'Quality Check' },
+      { key: 'delivery', label: 'Delivery' }
+    ];
+    menu.innerHTML = `
+      <div class="flex items-center justify-between border-b border-slate-700 pb-1.5 mb-2">
+        <span class="text-[10px] font-black uppercase tracking-wider text-sky-400">Production Checklist</span>
+        <button type="button" onclick="CrmModule.closeProdDropdown()" class="text-slate-400 hover:text-white text-xs leading-none">✕</button>
+      </div>
+      <div class="space-y-1.5">
+        ${items.map(item => {
+          const checked = prod[item.key] === true;
+          return `
+            <label class="flex items-center gap-2 cursor-pointer select-none py-0.5 hover:bg-slate-800/70 px-1 rounded">
+              <input type="checkbox" onchange="CrmModule.toggleProdCheck('${c.id}', '${item.key}', this.checked)" ${checked ? 'checked' : ''} class="w-3.5 h-3.5 rounded text-sky-500 bg-slate-800 border-slate-600 focus:ring-0 cursor-pointer">
+              <span class="${checked ? 'line-through text-slate-400 font-normal' : 'text-slate-100 font-medium'} text-xs">${item.label}</span>
+            </label>
+          `;
+        }).join('')}
+      </div>
+    `;
+  },
+
+  toggleProdDropdown(customerId, btnEl) {
+    const existing = document.getElementById('crmProdDropdownMenu');
+    if (existing && existing.dataset.customerId === String(customerId)) {
+      existing.remove();
+      return;
+    }
+    this.closeProdDropdown();
+    const c = this.customers.find(x => String(x.id) === String(customerId));
+    if (!c || !btnEl) return;
+
+    const menu = document.createElement('div');
+    menu.id = 'crmProdDropdownMenu';
+    menu.dataset.customerId = String(customerId);
+    menu.className = 'fixed z-[100000] w-52 p-3 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl text-left';
+    menu.onclick = (e) => e.stopPropagation();
+    this.renderProdDropdownContent(menu, c);
+    document.body.appendChild(menu);
+
+    const rect = btnEl.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+    const top = (rect.bottom + menuRect.height + 8 > window.innerHeight)
+      ? Math.max(8, rect.top - menuRect.height - 6)
+      : rect.bottom + 6;
+    const left = Math.min(window.innerWidth - menuRect.width - 8, Math.max(8, rect.right - menuRect.width));
+    menu.style.top = `${top}px`;
+    menu.style.left = `${left}px`;
+
+    setTimeout(() => {
+      const onDocClick = (ev) => {
+        if (!menu.contains(ev.target)) {
+          this.closeProdDropdown();
+          document.removeEventListener('click', onDocClick);
+        }
+      };
+      document.addEventListener('click', onDocClick);
+    }, 0);
   },
 
   showToast(msg, type = 'info', duration = 2500) {
@@ -870,6 +975,23 @@ const CrmModule = {
     if (dateInput) dateInput.value = d.toISOString().split('T')[0];
   },
 
+  normalizePhone(phone) {
+    const digits = String(phone || '').replace(/\D/g, '');
+    return digits.length > 10 ? digits.slice(-10) : digits;
+  },
+
+  syncCustomerFollowup(phone, followupDate, extraFields = {}) {
+    const targetPhone = this.normalizePhone(phone);
+    if (!targetPhone || !followupDate) return;
+    this.customers.forEach(item => {
+      if (item.status === 'birddog' || item.type === 'birddog') return;
+      if (this.normalizePhone(item.phone) === targetPhone) {
+        item.followup = followupDate;
+        Object.assign(item, extraFields);
+      }
+    });
+  },
+
   confirmNextFu() {
     if (!this.pendingFuId) return;
     const dateInput = document.getElementById('crmNextFuDate');
@@ -879,10 +1001,23 @@ const CrmModule = {
     const c = this.customers.find(x => x.id === this.pendingFuId);
     if (c) {
       this.saveStateToHistory();
+      const todayStr = new Date().toISOString().split('T')[0];
+      const nowTs = Date.now();
       c.followup = dateVal;
-      c.lastDoneDate = new Date().toISOString().split('T')[0];
-      c.doneClickedAt = Date.now();
+      c.lastDoneDate = todayStr;
+      c.doneClickedAt = nowTs;
+      if (c.status !== 'birddog' && c.type !== 'birddog') {
+        this.syncCustomerFollowup(c.phone, dateVal, { lastDoneDate: todayStr, doneClickedAt: nowTs });
+      }
+      if (!c.messageHistory) c.messageHistory = [];
+      c.messageHistory.push({
+        type: 'followup_done',
+        date: new Date().toISOString(),
+        nextDate: dateVal,
+        label: `Follow-up Completed (Next: ${this.fmtDate(dateVal)})`
+      });
       this.save();
+      if (window.GoogleSheetSync) window.GoogleSheetSync.upsertCustomer(c);
       this.refreshActiveTab();
       this.showToast('✓ Follow-up date updated', 'success');
     }
@@ -898,7 +1033,6 @@ const CrmModule = {
       if (!c.messageHistory) c.messageHistory = [];
       c.messageHistory.push(new Date().toISOString());
       const today = new Date().toISOString().split('T')[0];
-      c.followup = today;
       c.lastWaSent = today;
       c.waClickedAt = Date.now();
       this.save();
@@ -1029,9 +1163,17 @@ const CrmModule = {
   },
 
   refreshActiveTab() {
+    const prevScrollEl = document.querySelector('.b2b-excel-scroll');
+    const prevScrollTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
+    const prevScrollLeft = prevScrollEl ? prevScrollEl.scrollLeft : 0;
     const container = document.getElementById('crmActiveViewContainer');
     if (container) {
       container.innerHTML = this.renderActiveTabContent();
+    }
+    const newScrollEl = document.querySelector('.b2b-excel-scroll');
+    if (newScrollEl) {
+      newScrollEl.scrollTop = prevScrollTop;
+      newScrollEl.scrollLeft = prevScrollLeft;
     }
     const stats = document.getElementById('crmStatsContainer');
     if (stats) {
@@ -1092,6 +1234,11 @@ const CrmModule = {
 
   handleCustomerFilterType(val) {
     this.customerFilterType = val;
+    this.refreshActiveTab();
+  },
+
+  handleCustomerFilterOrderDate(val) {
+    this.customerFilterOrderDate = val || '';
     this.refreshActiveTab();
   },
 
@@ -1194,12 +1341,15 @@ const CrmModule = {
   getCustomerExcelRows() {
     const q = (this.customerSearchQuery || '').toLowerCase().trim();
     const ft = this.customerFilterType || '';
+    const fod = this.customerFilterOrderDate || '';
 
     let list = this.customers.filter(c => {
       const isCust = c.status !== 'prospect' && c.status !== 'birddog';
       const mq = this.smartMatch(c, q);
       const mt = !ft || c.type === ft;
-      return isCust && mq && mt;
+      const recOrderDate = String(c.date || (c.createdAt ? c.createdAt.split('T')[0] : '')).slice(0, 10);
+      const mod = !fod || recOrderDate === fod;
+      return isCust && mq && mt && mod;
     });
 
     let excelRows = list.map(c => {
@@ -1247,18 +1397,6 @@ const CrmModule = {
       excelRows = excelRows.filter(r => this.fuStatus(r.followup) === 'urgent' || this.fuStatus(r.followup) === 'soon');
     }
 
-    excelRows.sort((a, b) => {
-      let valA = a[this.customerSortField];
-      let valB = b[this.customerSortField];
-      if (valA === undefined) valA = '';
-      if (valB === undefined) valB = '';
-      if (typeof valA === 'string') valA = valA.toLowerCase();
-      if (typeof valB === 'string') valB = valB.toLowerCase();
-      if (valA < valB) return this.customerSortAsc ? -1 : 1;
-      if (valA > valB) return this.customerSortAsc ? 1 : -1;
-      return 0;
-    });
-
     return excelRows;
   },
 
@@ -1272,7 +1410,26 @@ const CrmModule = {
         </tr>
       `;
     }
-    return excelRows.map(r => `
+    return excelRows.map(r => {
+      const isOrderDelivered = this.isOrderDeliveredBlue(r.raw);
+      const isOrderDue = !isOrderDelivered && this.isOrderDueSoon(r.raw);
+      const isOrderPending = !isOrderDelivered && !isOrderDue && this.isOrderPendingYellow(r.raw);
+      const orderDays = isOrderDue ? this.daysUntil(r.deliveredDate) : null;
+      const orderBadge = isOrderDelivered
+        ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-blue-600 text-white text-[9px] font-black">✓ Delivered</span>`
+        : isOrderDue
+          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-black">${orderDays}d left</span>`
+          : isOrderPending
+            ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[9px] font-black">Pending</span>`
+            : '';
+      const boxCls = isOrderDelivered
+        ? 'order-delivered-blue text-blue-700 dark:text-blue-200'
+        : isOrderDue
+          ? 'order-due-box-red text-rose-700 dark:text-rose-200'
+          : isOrderPending
+            ? 'order-pending-box-yellow text-amber-800 dark:text-amber-200'
+            : '';
+      return `
       <tr class="b2b-excel-row" onclick="CrmModule.showClientHistory('${r.phone}')" style="cursor:pointer;">
         <!-- 1. Order Date -->
         <td class="b2b-excel-td font-mono font-medium text-slate-600 dark:text-slate-400">
@@ -1280,10 +1437,11 @@ const CrmModule = {
         </td>
 
         <!-- 2. Shop Name -->
-        <td class="b2b-excel-td font-bold text-slate-900 dark:text-white">
+        <td class="b2b-excel-td font-bold ${boxCls || 'text-slate-900 dark:text-white'}">
           <div class="flex items-center gap-1.5">
             <span class="truncate max-w-[200px]" title="${r.shopName}">${r.shopName}</span>
             <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 font-normal shrink-0">${this.typeLabel[r.type] || r.type}</span>
+            ${orderBadge}
           </div>
         </td>
 
@@ -1293,8 +1451,8 @@ const CrmModule = {
         </td>
 
         <!-- 4. Delivered Date -->
-        <td class="b2b-excel-td font-mono text-slate-600 dark:text-slate-400">
-          ${this.fmtDate(r.deliveredDate)}
+        <td class="b2b-excel-td font-mono ${boxCls ? `${boxCls} font-bold` : 'text-slate-600 dark:text-slate-400'}">
+          ${this.fmtDate(r.deliveredDate)}${orderBadge}
         </td>
 
         <!-- 5. Cost Price -->
@@ -1332,17 +1490,14 @@ const CrmModule = {
         <!-- 7. Actions -->
         <td class="b2b-excel-td text-center" onclick="event.stopPropagation();">
           <div class="flex items-center justify-center gap-1">
-            <button class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs" onclick="event.stopPropagation();window.location.href='tel:${r.phone}'" title="Call">📞</button>
-            <button class="p-1 rounded hover:bg-emerald-100 dark:hover:bg-emerald-950/60 text-emerald-600 text-xs" onclick="event.stopPropagation();CrmModule.waMsg('${r.id}','${r.phone}','${this.getNameForMsg(r.name)}')" title="WhatsApp">💬</button>
+            <button class="px-1.5 py-0.5 rounded hover:bg-sky-100 dark:hover:bg-sky-950/60 text-sky-600 dark:text-sky-400 text-[10px] font-bold border border-sky-500/30" onclick="event.stopPropagation();CrmModule.toggleProdDropdown('${r.id}', this)" title="Production Checklist">📋 ${['labelDesign','labelPrinting','bottleFilling','shrinkWrap','qualityCheck','delivery'].filter(k => r.raw?.production?.[k] === true).length}/6 ▾</button>
             ${this.renderDoneBtn(r.raw)}
-            <button class="p-1 rounded hover:bg-purple-100 dark:hover:bg-purple-950/60 text-purple-600 text-xs font-bold" onclick="event.stopPropagation();CrmModule.openHisabModal('${r.id}')" title="Dual Ledger / Hisab">💰</button>
-            <button class="p-1 rounded hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-600 text-xs" onclick="event.stopPropagation();CrmModule.showFollowUpHistory('${r.phone}')" title="Follow-up Log">📜</button>
-            <button class="p-1 rounded hover:bg-sky-100 dark:hover:bg-sky-950/60 text-sky-600 text-xs" onclick="event.stopPropagation();CrmModule.openEditModal('${r.id}')" title="Edit">✏️</button>
             <button class="p-1 rounded hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-600 text-xs" onclick="event.stopPropagation();CrmModule.deleteCustomer('${r.id}')" title="Delete">🗑️</button>
           </div>
         </td>
       </tr>
-    `).join('');
+    `;
+    }).join('');
   },
 
   renderCustomerTableFootHTML(excelRows) {
@@ -1383,18 +1538,43 @@ const CrmModule = {
       const c = r.raw;
       const st = this.fuStatus(c.followup);
       const days = this.daysUntil(c.followup);
+      const isOrderDelivered = this.isOrderDeliveredBlue(c);
+      const isOrderDue = !isOrderDelivered && this.isOrderDueSoon(c);
+      const isOrderPending = !isOrderDelivered && !isOrderDue && this.isOrderPendingYellow(c);
+      const orderDays = isOrderDue ? this.daysUntil(c.deliveredDate) : null;
       let fuTag = '';
       if (st === 'urgent') fuTag = `<span class="crm-tag t-urgent">⚠ Follow-up Due</span>`;
       else if (st === 'soon') fuTag = `<span class="crm-tag t-warn">${days}d Follow-up</span>`;
+      const orderDueTag = isOrderDelivered
+        ? `<span class="crm-tag order-delivered-blue font-black">✓ Delivered</span>`
+        : isOrderDue
+          ? `<span class="crm-tag order-due-box-red font-black">📅 Deliver: ${this.fmtDate(r.deliveredDate)} (${orderDays}d left)</span>`
+          : isOrderPending
+            ? `<span class="crm-tag order-pending-box-yellow font-black">⏳ Deliver: ${this.fmtDate(r.deliveredDate)} (Pending)</span>`
+            : '';
+      const cardNameBoxCls = isOrderDelivered
+        ? 'order-delivered-blue rounded-lg px-2 py-1'
+        : isOrderDue
+          ? 'order-due-box-red rounded-lg px-2 py-1'
+          : isOrderPending
+            ? 'order-pending-box-yellow rounded-lg px-2 py-1'
+            : '';
+      const cardNameTextCls = isOrderDelivered
+        ? 'text-blue-700 dark:text-blue-200'
+        : isOrderDue
+          ? 'text-rose-700 dark:text-rose-200'
+          : isOrderPending
+            ? 'text-amber-800 dark:text-amber-200'
+            : 'text-slate-900 dark:text-white';
 
       return `
         <div class="customer-card ${st === 'urgent' ? 'urgent' : st === 'soon' ? 'soon' : ''}" onclick="CrmModule.showClientHistory('${c.phone}')">
           <div>
             <div class="flex items-center gap-3 mb-2.5">
               <div class="crm-avatar av-${i % 5}">${this.initials(c.name)}</div>
-              <div class="flex-1 min-w-0">
+              <div class="flex-1 min-w-0 ${cardNameBoxCls}">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="text-sm font-bold text-slate-900 dark:text-white truncate">${c.name}</h4>
+                  <h4 class="text-sm font-bold ${cardNameTextCls} truncate">${c.name}</h4>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-lime-500/10 text-lime-600 dark:text-lime-400 border border-lime-500/20">
                     ${this.typeLabel[c.type] || c.type}
                   </span>
@@ -1413,6 +1593,7 @@ const CrmModule = {
               <span class="crm-tag" style="background:#ecfdf5;color:#059669;border-color:#a7f3d0;">Profit ₹${Math.round(r.profit).toLocaleString('en-IN')}</span>
               ${r.pendingPayment > 0 ? `<span class="crm-tag t-urgent">Due ₹${Math.round(r.pendingPayment).toLocaleString()}</span>` : `<span class="crm-tag" style="background:#ecfdf5;color:#059669;border-color:#a7f3d0;">✓ Paid</span>`}
               ${fuTag}
+              ${orderDueTag}
             </div>
 
             <!-- ## PRODUCTION CHECKLIST -->
@@ -1439,6 +1620,7 @@ const CrmModule = {
   renderCustomersView() {
     const excelRows = this.getCustomerExcelRows();
     const ft = this.customerFilterType || '';
+    const fod = this.customerFilterOrderDate || '';
 
     const renderTh = (field, label) => {
       return `
@@ -1452,7 +1634,7 @@ const CrmModule = {
       <div class="space-y-4">
         <!-- Search, Filter & Toolbar -->
         <div class="flex flex-col lg:flex-row items-center gap-3 justify-between bg-white/70 dark:bg-slate-900/70 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-sm">
-          <div class="flex items-center gap-2.5 w-full lg:w-auto flex-1 max-w-lg">
+          <div class="flex items-center gap-2.5 w-full lg:w-auto flex-1 max-w-2xl flex-wrap sm:flex-nowrap">
             <div class="relative w-full">
               <input id="crmCustomerSearch" type="text" placeholder="Search Shop Name, Phone, Date..." oninput="CrmModule.handleCustomerSearch(this.value)" value="${this.customerSearchQuery || ''}" autocomplete="off" class="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-lime-500">
               <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
@@ -1470,6 +1652,10 @@ const CrmModule = {
               <option value="grocery" ${ft === 'grocery' ? 'selected' : ''}>Grocery Shop</option>
               <option value="other" ${ft === 'other' ? 'selected' : ''}>Other</option>
             </select>
+            <div class="flex items-center gap-1 shrink-0">
+              <input id="crmCustomerFilterOrderDate" type="date" onchange="CrmModule.handleCustomerFilterOrderDate(this.value)" value="${fod}" title="Search by Order Date" class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white outline-none">
+              ${fod ? `<button type="button" onclick="CrmModule.handleCustomerFilterOrderDate('')" class="px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-400 hover:text-rose-500 text-xs font-bold" title="Clear Order Date">✕</button>` : ''}
+            </div>
           </div>
 
           <div class="flex items-center gap-2 flex-wrap w-full lg:w-auto justify-between lg:justify-end">
@@ -1507,7 +1693,7 @@ const CrmModule = {
                 <thead>
                   <tr>
                     ${renderTh('date', 'Order Date')}
-                    ${renderTh('shopName', 'Shop Name')}
+                    ${renderTh('shopName', 'Customer Name')}
                     ${renderTh('qty', 'Order Qty')}
                     ${renderTh('deliveredDate', 'Delivered Date')}
                     ${renderTh('costPrice', 'Cost Price')}
@@ -1735,8 +1921,24 @@ const CrmModule = {
     this.refreshActiveTab();
   },
 
+  getUniqueFollowupList() {
+    const byKey = new Map();
+    this.customers.forEach(c => {
+      if (!c.followup) return;
+      const isBirddog = c.status === 'birddog' || c.type === 'birddog';
+      const pKey = this.normalizePhone(c.phone);
+      const key = isBirddog ? `bd:${c.id}` : (pKey ? `cust:${pKey}` : `id:${c.id}`);
+      const prev = byKey.get(key);
+      if (!prev || String(c.followup) > String(prev.followup)) {
+        byKey.set(key, c);
+      }
+    });
+    return Array.from(byKey.values());
+  },
+
   renderFollowupView() {
-    let allFu = this.customers.filter(c => c.followup);
+    const uniqueFu = this.getUniqueFollowupList();
+    let allFu = uniqueFu;
 
     if (this.currentFuFilter !== 'all') {
       if (this.currentFuFilter === 'customer') {
@@ -1746,22 +1948,33 @@ const CrmModule = {
       }
     }
 
-    let today = allFu.filter(c => this.daysUntil(c.followup) === 0);
-    let urgent = allFu.filter(c => { const d = this.daysUntil(c.followup); return d !== null && d < 0; });
-    let upcoming = allFu.filter(c => { const d = this.daysUntil(c.followup); return d !== null && d > 0; });
+    const todayStr = new Date().toISOString().split('T')[0];
+    const isMessagedWaitingDone = (c) => {
+      const waTime = c.waClickedAt || 0;
+      const doneTime = c.doneClickedAt || 0;
+      return (waTime > doneTime) || (c.lastWaSent === todayStr && c.lastDoneDate !== todayStr);
+    };
 
+    let messagedTop = allFu.filter(isMessagedWaitingDone);
+    let rest = allFu.filter(c => !isMessagedWaitingDone(c));
+
+    let today = rest.filter(c => this.daysUntil(c.followup) === 0);
+    let urgent = rest.filter(c => { const d = this.daysUntil(c.followup); return d !== null && d < 0; });
+    let upcoming = rest.filter(c => { const d = this.daysUntil(c.followup); return d !== null && d > 0; });
+
+    messagedTop.sort((a, b) => (b.waClickedAt || 0) - (a.waClickedAt || 0));
     today.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
     urgent.sort((a, b) => new Date(a.followup) - new Date(b.followup));
     upcoming.sort((a, b) => new Date(a.followup) - new Date(b.followup));
 
-    const list = [...today, ...urgent, ...upcoming];
+    const list = [...messagedTop, ...today, ...urgent, ...upcoming];
 
     return `
       <div class="space-y-4">
         <!-- Filter Bar -->
         <div class="flex items-center gap-2 overflow-x-auto pb-1">
           <button onclick="CrmModule.setFuFilter('all')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${this.currentFuFilter === 'all' ? 'bg-amber-500 text-slate-950 font-bold shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}">
-            All (${this.customers.filter(c => c.followup).length})
+            All (${uniqueFu.length})
           </button>
           <button onclick="CrmModule.setFuFilter('customer')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${this.currentFuFilter === 'customer' ? 'bg-amber-500 text-slate-950 font-bold shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}">
             Customers
@@ -1781,7 +1994,7 @@ const CrmModule = {
             <p class="text-xs text-slate-400">Great job! No pending client follow-ups right now.</p>
           </div>
         ` : `
-          <div class="space-y-2.5">
+          <div class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
             ${list.map(c => {
               const days = this.daysUntil(c.followup);
               const isToday = days === 0;
@@ -1869,102 +2082,6 @@ const CrmModule = {
     `;
   },
 
-  /* ── DONE BUTTON RENDERING ── */
-  renderDoneBtn(c, text = "✓ Done") {
-    const waTime = c.waClickedAt || 0;
-    const doneTime = c.doneClickedAt || 0;
-    const today = new Date().toISOString().split('T')[0];
-
-    if (c.lastDoneDate === today && doneTime >= waTime) {
-      return `<button class="crm-act-btn opacity-40 cursor-not-allowed border-transparent bg-transparent" disabled>${text}</button>`;
-    }
-
-    if (c.lastWaSent === today || (waTime > 0 && waTime > doneTime)) {
-      return `<button class="crm-act-btn btn-wa-done-yellow" onclick="event.stopPropagation();CrmModule.doneFu('${c.id}')" title="Click to complete follow-up">${text}</button>`;
-    }
-
-    return `<button class="crm-act-btn" onclick="event.stopPropagation();CrmModule.doneFu('${c.id}')">${text}</button>`;
-  },
-
-  /* ── WHATSAPP MESSAGE LAUNCHERS ── */
-  waFollowUp(id, phone, firstName, customMsgEncoded) {
-    this.waMsg(id, phone, firstName, customMsgEncoded, true);
-  },
-
-  waMsg(id, phone, firstName, customMsgEncoded, isFollowUpTracker = false) {
-    if (isFollowUpTracker) {
-      const c = this.customers.find(x => x.id === id);
-      if (c) {
-        this.saveStateToHistory();
-        if (!c.messageHistory) c.messageHistory = [];
-        c.messageHistory.push(new Date().toISOString());
-        const today = new Date().toISOString().split('T')[0];
-        c.followup = today;
-        c.lastWaSent = today;
-        c.waClickedAt = Date.now();
-        c.date = today;
-        this.save();
-        this.refreshActiveTab();
-      }
-    }
-
-    let cleanPhone = (phone || '').replace(/\D/g, '');
-    if (cleanPhone.startsWith('0')) cleanPhone = cleanPhone.substring(1);
-    if (!cleanPhone.startsWith('91')) cleanPhone = '91' + cleanPhone;
-
-    const msg = customMsgEncoded ? customMsgEncoded : encodeURIComponent(`নমস্কার ${firstName}, Dripza Water থেকে যোগাযোগ করছি। আশা করি ভালো আছেন!`);
-    window.open(`https://wa.me/${cleanPhone}?text=${msg}`, '_blank');
-  },
-
-  /* ── DONE FOLLOW-UP MODAL ── */
-  doneFu(id) {
-    this.pendingFuId = id;
-    const d = new Date();
-    d.setMonth(d.getMonth() + 1);
-    const nextMonth = d.toISOString().split('T')[0];
-
-    const dateInput = document.getElementById('crmNextFuDate');
-    if (dateInput) dateInput.value = nextMonth;
-
-    document.getElementById('crmNextFuModal')?.classList.remove('hidden');
-  },
-
-  setNextFuDays(days) {
-    const d = new Date();
-    d.setDate(d.getDate() + days);
-    const dateInput = document.getElementById('crmNextFuDate');
-    if (dateInput) dateInput.value = d.toISOString().split('T')[0];
-  },
-
-  confirmNextFu() {
-    if (!this.pendingFuId) return;
-    const dateVal = document.getElementById('crmNextFuDate')?.value;
-    if (!dateVal) { alert('Please select next follow-up date'); return; }
-
-    const c = this.customers.find(x => x.id === this.pendingFuId);
-    if (c) {
-      this.saveStateToHistory();
-      const today = new Date().toISOString().split('T')[0];
-      c.followup = dateVal;
-      c.lastDoneDate = today;
-      c.doneClickedAt = Date.now();
-      c.date = today;
-      if (!c.messageHistory) c.messageHistory = [];
-      c.messageHistory.push({
-        type: 'followup_done',
-        date: new Date().toISOString(),
-        nextDate: dateVal,
-        label: `Follow-up Completed (Next: ${this.fmtDate(dateVal)})`
-      });
-      this.save();
-      if (window.GoogleSheetSync) window.GoogleSheetSync.upsertCustomer(c);
-      this.refreshActiveTab();
-      this.showToast('✓ Follow-up schedule updated', 'success');
-    }
-    document.getElementById('crmNextFuModal')?.classList.add('hidden');
-    this.pendingFuId = null;
-  },
-
   /* ── CLIENT HISTORY DRAWER ── */
   showClientHistory(phone) {
     const clientOrders = this.customers.filter(c => c.phone === phone && c.status !== 'prospect' && c.status !== 'birddog');
@@ -2005,7 +2122,13 @@ const CrmModule = {
             <h3 class="text-lg font-black tracking-tight">${c.name}</h3>
             <p class="text-xs text-sky-100">${c.company || 'Direct B2B Client'} · ${c.phone}</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="window.location.href='tel:${c.phone}'" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs transition shadow-sm">
+              📞 Call
+            </button>
+            <button onclick="CrmModule.waMsg('${c.id}','${c.phone}','${this.getNameForMsg(c.name)}')" class="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-bold text-xs transition shadow-sm">
+              💬 WhatsApp
+            </button>
             <button onclick="CrmModule.openHisabModal('${c.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs transition shadow-md">
               💰 পেমেন্ট / হিসাব (Dual Ledger)
             </button>
@@ -2778,7 +2901,7 @@ const CrmModule = {
     document.getElementById('crmCustomerModalTitle').textContent = statusType === 'prospect' ? 'Add New Prospect' : 'Add New Customer';
     document.getElementById('crmCustomerSaveBtn').textContent = 'Save Customer';
 
-    ['name', 'company', 'phone', 'qty', 'cost', 'price', 'date', 'delivered_date', 'followup', 'ref', 'job', 'personal', 'notes'].forEach(f => {
+    ['name', 'company', 'phone', 'size', 'qty', 'cost', 'price', 'date', 'delivered_date', 'followup', 'ref', 'job', 'personal', 'notes'].forEach(f => {
       const el = document.getElementById('crm_f_' + f);
       if (el) el.value = '';
     });
@@ -2819,6 +2942,8 @@ const CrmModule = {
     document.getElementById('crm_f_company').value = c.company || '';
     document.getElementById('crm_f_phone').value = c.phone || '';
     document.getElementById('crm_f_type').value = c.type || 'corporate';
+    const sizeEl = document.getElementById('crm_f_size');
+    if (sizeEl) sizeEl.value = c.bottleSize || '';
     document.getElementById('crm_f_qty').value = c.qty || '';
     const costEl = document.getElementById('crm_f_cost');
     if (costEl) costEl.value = c.costPrice ?? '';
@@ -2863,6 +2988,8 @@ const CrmModule = {
     document.getElementById('crm_f_phone').value = c.phone || '';
     document.getElementById('crm_f_job').value = c.job || '';
     document.getElementById('crm_f_type').value = c.type || 'corporate';
+    const sizeEl = document.getElementById('crm_f_size');
+    if (sizeEl) sizeEl.value = c.bottleSize || '';
     document.getElementById('crm_f_ref').value = c.ref || '';
   },
 
@@ -2930,6 +3057,7 @@ const CrmModule = {
       name, company, phone,
       status: document.getElementById('crm_f_status')?.value || 'customer',
       type: document.getElementById('crm_f_type')?.value || 'corporate',
+      bottleSize: document.getElementById('crm_f_size')?.value || '',
       qty: parseInt(document.getElementById('crm_f_qty')?.value) || 0,
       costPrice: parseFloat(document.getElementById('crm_f_cost')?.value) || 0,
       price: parseFloat(document.getElementById('crm_f_price')?.value) || 0,
@@ -2978,6 +3106,18 @@ const CrmModule = {
       savedRecord = data;
       if (window.GoogleSheetSync && linkedBirddog) {
         window.GoogleSheetSync.upsertCustomer(linkedBirddog);
+      }
+    }
+
+    if (savedRecord && savedRecord.status !== 'birddog' && savedRecord.type !== 'birddog') {
+      if (savedRecord.followup) {
+        this.syncCustomerFollowup(savedRecord.phone, savedRecord.followup, { lastWaSent: '', waClickedAt: 0 });
+      } else {
+        const targetPhone = this.normalizePhone(savedRecord.phone);
+        const existingWithFu = this.customers.find(x => x.id !== savedRecord.id && x.status !== 'birddog' && x.type !== 'birddog' && this.normalizePhone(x.phone) === targetPhone && x.followup);
+        if (existingWithFu) {
+          savedRecord.followup = existingWithFu.followup;
+        }
       }
     }
 

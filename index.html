@@ -44,7 +44,7 @@
   <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="css/style.css?v=3.0">
+  <link rel="stylesheet" href="css/style.css?v=3.4">
 </head>
 <body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col md:flex-row overflow-x-hidden antialiased">
 
@@ -725,6 +725,15 @@
         </div>
 
         <div class="space-y-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Bottle Size (বোতলের সাইজ)</label>
+            <select id="crm_f_size" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white">
+              <option value="">Select Size...</option>
+              <option value="25ml">25ml</option>
+              <option value="500ml">500ml</option>
+              <option value="1L">1L</option>
+            </select>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
               <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Peti (পরিমাণ)</label>
@@ -996,16 +1005,16 @@
   <!-- Application Scripts -->
   <script src="js/data.js"></script>
   <script src="js/utils.js?v=2.5"></script>
-  <script src="js/local-file-sync.js?v=2.5"></script>
+  <script src="js/local-file-sync.js?v=2.6"></script>
   <script src="js/vault-sync.js?v=3.2"></script>
   <script src="js/firebase-sync.js?v=2.5"></script>
-  <script src="js/google-sheet-sync.js?v=2.5"></script>
-  <script src="js/modules/dashboard.js"></script>
+  <script src="js/google-sheet-sync.js?v=2.6"></script>
+  <script src="js/modules/dashboard.js?v=3.1"></script>
   <script src="js/modules/ideas.js?v=3.2"></script>
   <script src="js/modules/products.js"></script>
   <script src="js/modules/production.js"></script>
   <script src="js/modules/finance.js"></script>
-  <script src="js/modules/crm.js?v=2.6"></script>
+  <script src="js/modules/crm.js?v=4.6"></script>
   <script src="js/modules/customers.js"></script>
   <script src="js/modules/orders.js"></script>
   <script src="js/modules/marketing.js"></script>

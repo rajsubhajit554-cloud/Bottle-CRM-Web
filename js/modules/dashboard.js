@@ -61,7 +61,7 @@ const DashboardModule = {
     let profit = 0;
     let bottles = 0;
     let count = 0;
-    const dailyMap = {};
+    const dailyRows = [];
 
     const yearsSet = new Set([String(now.getFullYear())]);
 
@@ -89,7 +89,10 @@ const DashboardModule = {
 
       const qty = Number(c.qty) || 0;
       const price = Number(c.price) || 0;
-      const costPrice = Number(c.costPrice) || 0;
+      const rawCost = Number(c.costPrice);
+      const costPrice = rawCost > 0
+        ? rawCost
+        : (c.notes && c.notes.includes('1L') ? 6.10 : (c.notes && c.notes.includes('250ml') ? 2.30 : 3.20));
       const manualDuesSum = Array.isArray(c.manualDues)
         ? c.manualDues.reduce((s, d) => s + (Number(d.amount) || 0), 0)
         : 0;
@@ -98,7 +101,7 @@ const DashboardModule = {
         ? c.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0)
         : 0;
       const recDue = Math.max(0, recBilled - recPaid);
-      const recProfit = costPrice > 0 ? (price - costPrice) * qty : 0;
+      const recProfit = (qty > 0 && price > 0) ? (price - costPrice) * qty : 0;
 
       billed += recBilled;
       paid += recPaid;
@@ -108,20 +111,27 @@ const DashboardModule = {
       count += 1;
 
       const dKey = saleDate || 'Unknown';
-      if (!dailyMap[dKey]) {
-        dailyMap[dKey] = { date: dKey, billed: 0, paid: 0, due: 0, profit: 0, qty: 0, count: 0 };
-      }
-      dailyMap[dKey].billed += recBilled;
-      dailyMap[dKey].paid += recPaid;
-      dailyMap[dKey].due += recDue;
-      dailyMap[dKey].profit += recProfit;
-      dailyMap[dKey].qty += qty;
-      dailyMap[dKey].count += 1;
+      dailyRows.push({
+        date: dKey,
+        customerName: c.name || c.company || 'Unknown',
+        billed: recBilled,
+        paid: recPaid,
+        due: recDue,
+        profit: recProfit,
+        qty
+      });
     });
 
     const availableYears = Array.from(yearsSet).sort().reverse();
-    const dailyList = Object.values(dailyMap).sort((a, b) => b.date.localeCompare(a.date));
+    const dailyList = dailyRows.sort((a, b) => b.date.localeCompare(a.date));
     return { billed, paid, due, profit, bottles, count, availableYears, dailyList };
+  },
+
+  fmtDate(d) {
+    if (!d) return '—';
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d));
+    if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+    return String(d);
   },
 
   escapeHtml(val) {
@@ -393,6 +403,7 @@ const DashboardModule = {
                   <thead>
                     <tr class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                       <th class="py-1.5 pr-3">Date</th>
+                      <th class="py-1.5 pr-3">Customer</th>
                       <th class="py-1.5 pr-3 text-right">Peti</th>
                       <th class="py-1.5 pr-3 text-right">Sell</th>
                       <th class="py-1.5 pr-3 text-right">Profit</th>
@@ -402,7 +413,8 @@ const DashboardModule = {
                   <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">
                     ${filteredSales.dailyList.map(d => `
                       <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                        <td class="py-1.5 pr-3 font-mono font-semibold text-slate-700 dark:text-slate-200">${this.escapeHtml(d.date)}</td>
+                        <td class="py-1.5 pr-3 font-mono font-semibold text-slate-700 dark:text-slate-200">${this.escapeHtml(this.fmtDate(d.date))}</td>
+                        <td class="py-1.5 pr-3 font-semibold text-slate-800 dark:text-slate-100 truncate max-w-[160px]" title="${this.escapeHtml(d.customerName)}">${this.escapeHtml(d.customerName)}</td>
                         <td class="py-1.5 pr-3 text-right font-mono">${Format.number(d.qty)}</td>
                         <td class="py-1.5 pr-3 text-right font-mono font-semibold text-sky-700 dark:text-sky-300">${Format.currency(d.billed)}</td>
                         <td class="py-1.5 pr-3 text-right font-mono font-bold ${d.profit < 0 ? 'text-rose-600' : 'text-emerald-600 dark:text-emerald-400'}">${Format.currency(d.profit)}</td>

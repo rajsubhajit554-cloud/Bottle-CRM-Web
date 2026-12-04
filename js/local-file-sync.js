@@ -163,9 +163,6 @@
 
     if (hasCrm && window.CrmModule) {
       window.CrmModule.refreshActiveTab();
-      if (window.GoogleSheetSync && typeof window.GoogleSheetSync.syncAll === 'function') {
-        window.GoogleSheetSync.syncAll(window.CrmModule.customers);
-      }
     }
 
     if (window.FirebaseSync) {
